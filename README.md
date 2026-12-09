@@ -29,6 +29,16 @@ A kiértékelés az eredeti, teljes CI-kampány hat mérési rekordját dolgozza
 
 [Watch the autonomous demo (81 s, MP4)](docs/videos/warehouse-autonomous-demo.mp4). Actual simulated motion; accelerated sections are labeled. A test harness inserts a physical obstacle during the return leg. No operator closure or robot command is supplied.
 
+## Élő ipari telemetria
+
+Az elkülönített, megfigyelési célú [ROS 2 → MQTT adatút](industry4/README.md) natív mqtt_client bridge-et és lokális Mosquitto brokert használ. Az önálló fogyasztó élő odometria-, parancs- és állapotüzeneteket gyűjt, majd a Gazebo fizikai validátorával összeveti az eredményt. Egy valós szimulációs recovery-fault kísérletben 1 378 MQTT-üzenet érkezett; a megfigyelt leállás után nem jelent meg új nem nulla parancs. [Mérési rekord](industry4/qualification-20261209.json).
+
+```bash
+bash industry4/run_demo.sh
+```
+
+A telemetria nem vesz részt a mozgás szabályozásában. Az eredeti robotikai mérések és az ipari kiegészítés külön forrásbizonyítékkal rendelkeznek.
+
 ## Quick start: reproduce autonomous obstacle handling
 
 On Linux with Podman and Git, clone this repository and run:

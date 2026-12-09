@@ -1,0 +1,154 @@
+{
+  "date": "2026-12-09",
+  "environment": "Netcup VPS, rootless Podman, private network, loopback-only broker, Humble/Fortress, Xvfb",
+  "original_runtime_commit": "94cc480363f1c0a0129f66ba0a5f43de160f0778",
+  "image_id": "db0ab89d172e0ee82459d4901434238517351e0d8334c7ef17103d36b986aa6a",
+  "tested_industry4_files_sha256": {
+    "industry4/Containerfile": "81f114aa8f00413705a4dbee7e5ef92480c6faa91ab287b20898eb00987c7aff",
+    "industry4/mosquitto.conf": "8031d61b80f639cc9f779bcdd15c9995178b148e60d06baa0089d0f9ea28ae52",
+    "industry4/mqtt.yaml": "c0c02e2110c330a918bf44e7ae799868eb274561391e2b3b4cb072c115b04d82",
+    "industry4/run_trial.py": "3a850f3a12b2fceb6c9b42ae0ce689c34b207684d76667d300b47eb6a1185e35",
+    "industry4/telemetry_summary.py": "bc32eea9e9569181fc63738b690d2970381af991913bda2f31dc69fe9a80ca61"
+  },
+  "packages": {
+    "mqtt_client": "2.5.2-1jammy.20261110.123754",
+    "mosquitto": "2.0.11-1ubuntu1.2",
+    "paho_mqtt": "1.5.1-1"
+  },
+  "build_packages": 4,
+  "exit_codes": {
+    "python": 0,
+    "xvfb": 0,
+    "container": 0
+  },
+  "summary": {
+    "scope": "MQTT receipt observations, independent physical validator; not complete delivery or transport latency",
+    "counts": {
+      "warehouse/telemetry/command": 734,
+      "warehouse/telemetry/state": 5,
+      "warehouse/telemetry/odometry": 639
+    },
+    "unique_odometry_stamps": 639,
+    "observed_states": [
+      "WAIT_SCAN",
+      "TRACKING",
+      "BLOCKED: r0c0 r1c0",
+      "RECOVERING: r1c0",
+      "FAULT: LiDAR or scan-aligned odometry stale/unavailable"
+    ],
+    "zero_commands_after_first_observed_post_fault_stop": 127,
+    "nonzero_commands_after_first_observed_post_fault_stop": 0,
+    "physical_rest_sim_s": 5.001,
+    "physical_samples": 1922,
+    "sampled_collisions": 0,
+    "mqtt_log_sha256": "1b0ac90f9d5c6b838cd35f4f78d684ab32f22987ea3018975a8d6425fd5ab870",
+    "passed": true
+  },
+  "physical": {
+    "case": "recovery_scan_loss",
+    "fixture_spawn_sim": 24.344,
+    "recovery_motion_confirmed": true,
+    "scan_loss_sim": 25.551,
+    "scan_restored_after_fault": true,
+    "post_fault_nonzero_commands": 0,
+    "stop": {
+      "physical_samples": 1922,
+      "max_physical_gap_seconds": 0.018000000000000682,
+      "sampled_collision_count": 0,
+      "rest_seconds": 5.001,
+      "rest_displacement_m": 0,
+      "rest_speed_m_s": 0,
+      "rest_yaw_rad": 0,
+      "stopped": true,
+      "final_physical_pose": [
+        -4.022920311136113,
+        -1.2665005595986139,
+        -1.3745653108642681
+      ],
+      "final_odom_pose": [
+        -0.03118186720473775,
+        1.7336219164155728,
+        -1.369492459194911
+      ],
+      "final_command": [
+        31.929,
+        37.765951378270984,
+        0,
+        0
+      ]
+    },
+    "min_box_center_distance_m": 0.7338574587286845,
+    "unexpected_fixture_collision_count": 0,
+    "passed": true,
+    "states": [
+      [
+        0,
+        "WAIT_SCAN"
+      ],
+      [
+        0.132,
+        "TRACKING"
+      ],
+      [
+        24.87,
+        "BLOCKED: r0c0 r1c0"
+      ],
+      [
+        25.55,
+        "RECOVERING: r1c0"
+      ],
+      [
+        25.936,
+        "FAULT: LiDAR or scan-aligned odometry stale/unavailable"
+      ]
+    ],
+    "scan_samples": 320,
+    "tf_frames": [
+      [
+        "odom",
+        "warehouse_robot/base_link"
+      ],
+      [
+        "warehouse_robot/base_link",
+        "warehouse_robot/base_link/lidar"
+      ],
+      [
+        "world",
+        "odom"
+      ]
+    ],
+    "single_velocity_publisher": true,
+    "launch_exit": 0
+  },
+  "physical_result_sha256": "c5ef804c6c6ce030006ab5fa8d50256931d1a8020a5b258ba998b9652045add3",
+  "physical_command_log_sha256": "b5ad0bcb51951dfd2d023fef38803f48438edc13a3260c578ced485d63f0d809",
+  "physical_log_sha256": "0ba81943386097213fe135ec65c5871e2b5751116a9804bfc5d2d7bc5b68fbfc",
+  "first_trial": {
+    "summary": {
+      "scope": "MQTT receipt observations, independent physical validator; not complete delivery or transport latency",
+      "counts": {
+        "warehouse/telemetry/command": 747,
+        "warehouse/telemetry/state": 5,
+        "warehouse/telemetry/odometry": 637
+      },
+      "unique_odometry_stamps": 637,
+      "observed_states": [
+        "WAIT_SCAN",
+        "TRACKING",
+        "BLOCKED: r0c0 r1c0",
+        "RECOVERING: r1c0",
+        "FAULT: LiDAR or scan-aligned odometry stale/unavailable"
+      ],
+      "zero_commands_after_first_observed_post_fault_stop": 128,
+      "nonzero_commands_after_first_observed_post_fault_stop": 0,
+      "physical_rest_sim_s": 5.0120000000000005,
+      "physical_samples": 1945,
+      "sampled_collisions": 0,
+      "mqtt_log_sha256": "d57038d1bf54b125cb73dc3cb049bf1a466a3e1c200defa643eae691eb40cbc7",
+      "passed": true
+    },
+    "outer_exit": 1,
+    "scope": "physical and MQTT results passed, unresolved nonzero outer status; excluded from clean acceptance"
+  },
+  "scope": "Live one-direction observation of a single recovery fault scenario. Does not qualify the public wrapper, all six scenarios with telemetry, or delivery completeness."
+}

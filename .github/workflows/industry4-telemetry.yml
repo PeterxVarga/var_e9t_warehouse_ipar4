@@ -1,0 +1,44 @@
+name: Industry 4.0 live MQTT validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'industry4/**'
+      - '.github/workflows/industry4-telemetry.yml'
+      - 'src/**'
+      - 'Containerfile'
+      - 'scripts/validate_autonomous_obstacles.py'
+      - 'scripts/validate_route_following.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: industry4-telemetry-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  telemetry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Synthetic evidence controls
+        run: python3 industry4/test_telemetry_summary.py
+      - name: Live independent MQTT observation
+        env:
+          CONTAINER_ENGINE: docker
+          TMPDIR: ${{ runner.temp }}
+        run: bash industry4/run_demo.sh
+      - name: Upload qualification evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: industry4-mqtt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/warehouse-industry4-mqtt.*/evidence/
+          if-no-files-found: warn
+          retention-days: 30

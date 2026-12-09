@@ -1,0 +1,8 @@
+# Extend the existing, qualified Humble/Fortress image; no changes to the controller.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ros-humble-mqtt-client=2.5.2-1jammy.20261110.123754 \
+    mosquitto=2.0.11-1ubuntu1.2 mosquitto-clients=2.0.11-1ubuntu1.2 \
+    python3-paho-mqtt=1.5.1-1 \
+    && rm -rf /var/lib/apt/lists/*
