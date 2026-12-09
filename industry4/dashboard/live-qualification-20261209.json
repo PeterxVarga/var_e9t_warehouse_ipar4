@@ -1,0 +1,391 @@
+{
+  "date": "2026-12-09",
+  "environment": "Netcup VPS, rootless Podman, private network, five CPU quota, 4 GiB limit, Xvfb",
+  "dashboard_candidate_commit": "b623174e9edec83005ebedb3bcdd57ac4d49fc60",
+  "inherited_robot_commit": "94cc480363f1c0a0129f66ba0a5f43de160f0778",
+  "candidate_archive_sha256": "c4a290a2e6dc196446c32f00168d7a740c92888eb427e47abe8601dc772abc11",
+  "tested_source_sha256": {
+    "industry4/dashboard/Containerfile": "471471acdfe11fc51b3499d8def6dd3fd6b44f960f5d2f2c1079320de3b0da93",
+    "industry4/dashboard/package.json": "b813e91593ac79168bbe8841318d5b4384883420078ffe9bf5e27eb8d3ff154f",
+    "industry4/dashboard/package-lock.json": "968abb6fa0054ae85788371d1619ac962d0d41c8da5d33dd5ccf7af7d5d0f381",
+    "industry4/dashboard/flows.json": "eb6a0c8a8d1298aecc9f99777eb3aff6982bf227f7232a86218cace15984c227",
+    "industry4/dashboard/supervision.js": "fd36adfb419b71e0fcfe4ece04dcd3ce9e817477e351d5c9db2b15fc77448fb0",
+    "industry4/dashboard/settings.js": "6a2409f95b9cddc49e0d5ad3c998ad89cf208377acee72e5b39eb36fdc4e711a",
+    "industry4/dashboard/run_live.py": "ad2f37166b56f47a102ffb815c0830d7dcfafe849595daa911b9e2fa49353c98",
+    "industry4/run_demo.sh": "24e98e69d935f8ce7d6adcd511cdd698d418130dd7310d4393ce608a0bb339e3",
+    "industry4/Containerfile": "81f114aa8f00413705a4dbee7e5ef92480c6faa91ab287b20898eb00987c7aff",
+    "industry4/mqtt.yaml": "c0c02e2110c330a918bf44e7ae799868eb274561391e2b3b4cb072c115b04d82",
+    "industry4/mosquitto.conf": "8031d61b80f639cc9f779bcdd15c9995178b148e60d06baa0089d0f9ea28ae52",
+    "industry4/run_trial.py": "3a850f3a12b2fceb6c9b42ae0ce689c34b207684d76667d300b47eb6a1185e35",
+    "industry4/telemetry_summary.py": "bc32eea9e9569181fc63738b690d2970381af991913bda2f31dc69fe9a80ca61"
+  },
+  "image_id": "347dc2673ec23dceac68456e1f6519d92a596a07568d1c5200cddcf4231cf26c",
+  "exit_codes": {
+    "python": 0,
+    "xvfb": 0,
+    "container": 0
+  },
+  "build_packages": 4,
+  "result": {
+    "scope": "Concurrent Gazebo, ROS 2, mqtt_client, Mosquitto, Paho and Node-RED; HTTP snapshot, not live browser rendering",
+    "passed": true,
+    "trial_exit": 0,
+    "snapshots": 406,
+    "observed_states": [
+      "TRACKING",
+      "BLOCKED: r0c0 r1c0",
+      "RECOVERING: r1c0",
+      "FAULT: LiDAR or scan-aligned odometry stale/unavailable"
+    ],
+    "fault_snapshot": {
+      "connected": true,
+      "state": "FAULT: LiDAR or scan-aligned odometry stale/unavailable",
+      "position": {
+        "x": -0.02406461101628017,
+        "y": 1.7507404031449145,
+        "stamp": 31750000000
+      },
+      "command": {
+        "linear": 0,
+        "angular": 0
+      },
+      "freshness": "LIVE",
+      "counts": {
+        "state": 5,
+        "odometry": 635,
+        "command": 742
+      },
+      "rejected": 0,
+      "sessions": 1,
+      "events": [
+        {
+          "state": "WAIT_SCAN",
+          "session": 1
+        },
+        {
+          "state": "TRACKING",
+          "session": 1
+        },
+        {
+          "state": "BLOCKED: r0c0 r1c0",
+          "session": 1
+        },
+        {
+          "state": "RECOVERING: r1c0",
+          "session": 1
+        },
+        {
+          "state": "FAULT: LiDAR or scan-aligned odometry stale/unavailable",
+          "session": 1
+        }
+      ],
+      "trail": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0.011834531596472679,
+          "y": 0.05410166892292235
+        },
+        {
+          "x": 0.017872859307882856,
+          "y": 0.10624236197013183
+        },
+        {
+          "x": 0.021064272605701796,
+          "y": 0.15864137518414023
+        },
+        {
+          "x": 0.022562964808047117,
+          "y": 0.21111877475643487
+        },
+        {
+          "x": 0.023117937757060544,
+          "y": 0.26361544857053537
+        },
+        {
+          "x": 0.0231307830384139,
+          "y": 0.31611531649286095
+        },
+        {
+          "x": 0.022823638954238026,
+          "y": 0.368614368290891
+        },
+        {
+          "x": 0.022325285560208116,
+          "y": 0.42111198739787314
+        },
+        {
+          "x": 0.0217199212822448,
+          "y": 0.47360849210989286
+        },
+        {
+          "x": 0.021052159897117766,
+          "y": 0.5261042433972553
+        },
+        {
+          "x": 0.020347794146933978,
+          "y": 0.5785995175482588
+        },
+        {
+          "x": 0.01962278396270248,
+          "y": 0.6310945110315964
+        },
+        {
+          "x": 0.018885890545385416,
+          "y": 0.6835893391688278
+        },
+        {
+          "x": 0.018141975055860453,
+          "y": 0.736084068308006
+        },
+        {
+          "x": 0.01739385720833065,
+          "y": 0.7885787377408017
+        },
+        {
+          "x": 0.01664332443681914,
+          "y": 0.8410733727074788
+        },
+        {
+          "x": 0.0158913810707885,
+          "y": 0.8935679874891684
+        },
+        {
+          "x": 0.015138598098368492,
+          "y": 0.9460625902380295
+        },
+        {
+          "x": 0.01438529481726775,
+          "y": 0.9985571855231967
+        },
+        {
+          "x": 0.013631670854430991,
+          "y": 1.0510517762056368
+        },
+        {
+          "x": 0.012877851913462563,
+          "y": 1.1035463640886112
+        },
+        {
+          "x": 0.012123915502737963,
+          "y": 1.1560409502846032
+        },
+        {
+          "x": 0.011369906612342363,
+          "y": 1.2085355354395741
+        },
+        {
+          "x": 0.010615852575843784,
+          "y": 1.2610301199460738
+        },
+        {
+          "x": 0.009861769451174866,
+          "y": 1.313524704034718
+        },
+        {
+          "x": 0.009107667907166763,
+          "y": 1.36601928785878
+        },
+        {
+          "x": 0.008353554920326876,
+          "y": 1.418513871518458
+        },
+        {
+          "x": 0.007599434778327134,
+          "y": 1.4710084550753464
+        },
+        {
+          "x": 0.0068453099019030825,
+          "y": 1.5235030385642216
+        },
+        {
+          "x": 0.006091181927426862,
+          "y": 1.575997622008593
+        },
+        {
+          "x": 0.0053370519848797374,
+          "y": 1.6284922054246844
+        },
+        {
+          "x": 0.004582920745122548,
+          "y": 1.6809867888221528
+        },
+        {
+          "x": 0.003846917034052994,
+          "y": 1.7322194673125089
+        },
+        {
+          "x": 0.0030508636134721737,
+          "y": 1.7876321119631944
+        },
+        {
+          "x": 0.0022967378108053826,
+          "y": 1.8401261693909687
+        },
+        {
+          "x": 0.0015595708476639001,
+          "y": 1.8914397082559429
+        },
+        {
+          "x": 0.0008411671186380415,
+          "y": 1.9414471365093973
+        },
+        {
+          "x": -0.014041843054256918,
+          "y": 1.8876174561386696
+        },
+        {
+          "x": -0.019937793479442006,
+          "y": 1.8354604325820714
+        },
+        {
+          "x": -0.023010355769436993,
+          "y": 1.7830539592958423
+        }
+      ]
+    },
+    "disconnected_snapshot": {
+      "connected": false,
+      "state": null,
+      "position": null,
+      "command": null,
+      "freshness": "DISCONNECTED",
+      "counts": {
+        "state": 5,
+        "odometry": 635,
+        "command": 742
+      },
+      "rejected": 0,
+      "sessions": 1,
+      "events": [
+        {
+          "state": "WAIT_SCAN",
+          "session": 1
+        },
+        {
+          "state": "TRACKING",
+          "session": 1
+        },
+        {
+          "state": "BLOCKED: r0c0 r1c0",
+          "session": 1
+        },
+        {
+          "state": "RECOVERING: r1c0",
+          "session": 1
+        },
+        {
+          "state": "FAULT: LiDAR or scan-aligned odometry stale/unavailable",
+          "session": 1
+        }
+      ],
+      "trail": []
+    },
+    "independent_summary": {
+      "scope": "MQTT receipt observations, independent physical validator; not complete delivery or transport latency",
+      "counts": {
+        "warehouse/telemetry/command": 742,
+        "warehouse/telemetry/state": 5,
+        "warehouse/telemetry/odometry": 635
+      },
+      "unique_odometry_stamps": 635,
+      "observed_states": [
+        "WAIT_SCAN",
+        "TRACKING",
+        "BLOCKED: r0c0 r1c0",
+        "RECOVERING: r1c0",
+        "FAULT: LiDAR or scan-aligned odometry stale/unavailable"
+      ],
+      "zero_commands_after_first_observed_post_fault_stop": 132,
+      "nonzero_commands_after_first_observed_post_fault_stop": 0,
+      "physical_rest_sim_s": 5.015000000000001,
+      "physical_samples": 1940,
+      "sampled_collisions": 0,
+      "mqtt_log_sha256": "814101855d42f67de413ca862a471276be3ff739b181d66bc52c1122b198b7d8",
+      "passed": true
+    },
+    "snapshots_sha256": "8c2b8fe095ecf2455f120e0fe9706a273fcd1ebd0c9f41e9cb3fd3fc867cf270"
+  },
+  "physical_result": {
+    "case": "recovery_scan_loss",
+    "fixture_spawn_sim": 24.304,
+    "recovery_motion_confirmed": true,
+    "scan_loss_sim": 25.369,
+    "scan_restored_after_fault": true,
+    "post_fault_nonzero_commands": 0,
+    "stop": {
+      "physical_samples": 1940,
+      "max_physical_gap_seconds": 0.019000000000000128,
+      "sampled_collision_count": 0,
+      "rest_seconds": 5.015000000000001,
+      "rest_displacement_m": 0,
+      "rest_speed_m_s": 0,
+      "rest_yaw_rad": 0,
+      "stopped": true,
+      "final_physical_pose": [
+        -4.0240423964425815,
+        -1.2492614771409434,
+        -1.4306030051575531
+      ],
+      "final_odom_pose": [
+        -0.03215546110853474,
+        1.7508632984726527,
+        -1.4276817894340523
+      ],
+      "final_command": [
+        31.714,
+        38.22116785030812,
+        0,
+        0
+      ]
+    },
+    "min_box_center_distance_m": 0.7511233953456772,
+    "unexpected_fixture_collision_count": 0,
+    "passed": true,
+    "states": [
+      [
+        0,
+        "WAIT_SCAN"
+      ],
+      [
+        0.12300000000000001,
+        "TRACKING"
+      ],
+      [
+        24.742,
+        "BLOCKED: r0c0 r1c0"
+      ],
+      [
+        25.368,
+        "RECOVERING: r1c0"
+      ],
+      [
+        25.708,
+        "FAULT: LiDAR or scan-aligned odometry stale/unavailable"
+      ]
+    ],
+    "scan_samples": 318,
+    "tf_frames": [
+      [
+        "odom",
+        "warehouse_robot/base_link"
+      ],
+      [
+        "warehouse_robot/base_link",
+        "warehouse_robot/base_link/lidar"
+      ],
+      [
+        "world",
+        "odom"
+      ]
+    ],
+    "single_velocity_publisher": true,
+    "launch_exit": 0
+  },
+  "physical_result_sha256": "56429328d6e79286e5383a57ad749273c5b1576f10c8a96095238cb868dac38a",
+  "physical_command_log_sha256": "95e558876868a829a5ddd6ebd5ddbd826f68e4f22da1aa79d876d56287743ae7",
+  "physical_log_sha256": "28ab42df91a6c16ec75467547afb12f3a5af3cfe49bc59062c7867e6690f67b4",
+  "scope": "Direct isolated container command with installed overlay; live HTTP dashboard snapshots alongside actual recovery_scan_loss, browser rendering separately replay-qualified. Public full build wrapper and two-CPU hosted dashboard run not yet qualified."
+}

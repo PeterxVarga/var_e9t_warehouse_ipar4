@@ -21,6 +21,8 @@ A Node-RED MQTT-bemenete kizárólag megfigyelésre szolgál, nincs MQTT-kimenet
 
 A futtató opcionális élő módja a valódi fizikai recovery_scan_loss eset mellett HTTP-állapotmintákat rögzít, ellenőrzi a megfigyelt állapotátmeneteket, a megállási parancsot és a broker leállását követő adatérvénytelenítést.
 
+- [Élő integrációs kvalifikáció](live-qualification-20261209.json): 406 HTTP-állapotminta, 1 382 MQTT-üzenet (5 állapot, 635 odometria, 742 parancs), 1 940 fizikai minta, nulla mintavételezett ütközés, 5,015 szimulációs másodperc igazolt nyugalom. A FAULT állapotban a felület nulla parancsot figyelt meg; brokerleállás után az aktuális adatok törlődtek. A közvetlen izolált VPS-konténer Python-, Xvfb- és konténer-kilépési kódja egyaránt 0. Ez az élő adatút HTTP-elfogadása; a böngészős megjelenítés külön visszajátszásos teszt. A teljes új build/futtató és a két CPU-s hosted dashboard-kampány külön CI-kapu.
+
 ## Fejlesztői ellenőrzés
 
 ```bash
