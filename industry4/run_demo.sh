@@ -12,6 +12,11 @@ esac
 out="$(mktemp -d "${TMPDIR:-/tmp}/warehouse-industry4-mqtt.XXXXXXXX")"
 mkdir "$out/context" "$out/source" "$out/evidence"
 echo "Evidence: $out"
+# Private GitHub-hosted runners may have only two CPUs. Cap the
+# container quota at the available logical CPUs, without changing robot gates.
+cpus="$(nproc)"
+if (( cpus > 5 )); then cpus=5; fi
+printf '%s\n' "$cpus" > "$out/evidence/cpu-limit.txt"
 git rev-parse HEAD > "$out/evidence/source-commit.txt"
 # Snapshot exactly the committed source, independent of the working directory.
 git archive HEAD src scripts industry4 Containerfile | tar -x -C "$out/source"
@@ -31,7 +36,7 @@ image="$(cat "$out/evidence/image-id.txt")"
 mount_flag=""
 if [[ "$engine" == podman ]]; then mount_flag=",Z"; fi
 set +e
-"${cli[@]}" run --rm --network "$network" --ipc private --cpus 5 --memory 4g \
+"${cli[@]}" run --rm --network "$network" --ipc private --cpus "$cpus" --memory 4g \
     -e ROS_DOMAIN_ID=187 -e ROS_LOCALHOST_ONLY=1 -e IGN_PARTITION=warehouse_industry4_mqtt \
     -e LIBGL_ALWAYS_SOFTWARE=1 -e LP_NUM_THREADS=2 \
     -v "$out/source:/source:ro$mount_flag" -v "$out/evidence:/evidence:rw$mount_flag" \
