@@ -1,0 +1,264 @@
+[
+  {
+    "id": "2e926dc3c6d3e6e3",
+    "type": "tab",
+    "label": "Warehouse read-only supervision",
+    "disabled": false,
+    "info": "MQTT subscription only; no command or publishing nodes."
+  },
+  {
+    "id": "14a71e5ea9465dee",
+    "type": "mqtt-broker",
+    "name": "Local simulation broker",
+    "broker": "127.0.0.1",
+    "port": "1883",
+    "clientid": "warehouse-supervision-ui",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "10",
+    "cleansession": true,
+    "autoUnsubscribe": true
+  },
+  {
+    "id": "ae7bd9d4f597280a",
+    "type": "mqtt in",
+    "z": "2e926dc3c6d3e6e3",
+    "name": "Three telemetry topics",
+    "topic": "warehouse/telemetry/+",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "14a71e5ea9465dee",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 170,
+    "y": 80,
+    "wires": [
+      [
+        "261affb632f9a16f"
+      ]
+    ]
+  },
+  {
+    "id": "b2ea6c67fbb24cae",
+    "type": "status",
+    "z": "2e926dc3c6d3e6e3",
+    "name": "Broker connection",
+    "scope": [
+      "ae7bd9d4f597280a"
+    ],
+    "x": 170,
+    "y": 140,
+    "wires": [
+      [
+        "261affb632f9a16f"
+      ]
+    ]
+  },
+  {
+    "id": "261affb632f9a16f",
+    "type": "function",
+    "z": "2e926dc3c6d3e6e3",
+    "name": "Validate and accumulate observations",
+    "func": "const m = global.get('supervision'); const s = flow.get('observations') || m.initial(); flow.set('observations', m.accept(s, msg)); return null;",
+    "outputs": 0,
+    "noerr": 0,
+    "x": 480,
+    "y": 100,
+    "wires": []
+  },
+  {
+    "id": "77ac91591b4e8f0c",
+    "type": "inject",
+    "z": "2e926dc3c6d3e6e3",
+    "name": "Freshness and UI refresh",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "0.5",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 180,
+    "y": 220,
+    "wires": [
+      [
+        "d6fc91736e1b3702"
+      ]
+    ]
+  },
+  {
+    "id": "d6fc91736e1b3702",
+    "type": "function",
+    "z": "2e926dc3c6d3e6e3",
+    "name": "Current snapshot",
+    "func": "const m=global.get('supervision'); msg.payload=m.snapshot(flow.get('observations') || m.initial()); return msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 460,
+    "y": 220,
+    "wires": [
+      [
+        "8d8b83d0302c4112"
+      ]
+    ]
+  },
+  {
+    "id": "73da65aaa4f2e797",
+    "type": "http in",
+    "z": "2e926dc3c6d3e6e3",
+    "name": "Read-only evidence endpoint",
+    "url": "/api/snapshot",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 180,
+    "y": 300,
+    "wires": [
+      [
+        "13a7bd5188dcbc99"
+      ]
+    ]
+  },
+  {
+    "id": "13a7bd5188dcbc99",
+    "type": "function",
+    "z": "2e926dc3c6d3e6e3",
+    "name": "Read snapshot only",
+    "func": "const m=global.get('supervision'); msg.payload=m.snapshot(flow.get('observations') || m.initial()); msg.headers={'Cache-Control':'no-store','Content-Type':'application/json'}; return msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 450,
+    "y": 300,
+    "wires": [
+      [
+        "349257253c10fdb1"
+      ]
+    ]
+  },
+  {
+    "id": "349257253c10fdb1",
+    "type": "http response",
+    "z": "2e926dc3c6d3e6e3",
+    "name": "JSON",
+    "statusCode": "",
+    "headers": {},
+    "x": 650,
+    "y": 300,
+    "wires": []
+  },
+  {
+    "id": "06b319109e33882a",
+    "type": "ui-base",
+    "name": "Ipar 4.0 · Raktárlogisztika",
+    "path": "/dashboard",
+    "includeClientData": false,
+    "acceptsClientConfig": [],
+    "showPathInSidebar": false,
+    "headerContent": "page",
+    "navigationStyle": "none",
+    "titleBarStyle": "default",
+    "showReconnectNotification": true,
+    "showDisconnectNotification": true,
+    "allowInstall": false
+  },
+  {
+    "id": "8a3b96e374e242ab",
+    "type": "ui-page",
+    "name": "Raktárrobot · ipari felügyelet",
+    "ui": "06b319109e33882a",
+    "path": "/overview",
+    "icon": "factory",
+    "layout": "grid",
+    "theme": "b9f2361d583c6dba",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": 0,
+        "cols": 3
+      },
+      {
+        "name": "Tablet",
+        "px": 576,
+        "cols": 6
+      },
+      {
+        "name": "Small Desktop",
+        "px": 768,
+        "cols": 9
+      },
+      {
+        "name": "Desktop",
+        "px": 1024,
+        "cols": 12
+      }
+    ],
+    "order": 1,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "78e1d5c13fd62465",
+    "type": "ui-group",
+    "name": "Élő megfigyelés",
+    "page": "8a3b96e374e242ab",
+    "width": 12,
+    "height": 1,
+    "order": 1,
+    "showTitle": false,
+    "className": "",
+    "visible": true,
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "b9f2361d583c6dba",
+    "type": "ui-theme",
+    "name": "Warehouse",
+    "colors": {
+      "surface": "#ffffff",
+      "primary": "#177d90",
+      "bgPage": "#f0f3f7",
+      "groupBg": "#ffffff",
+      "groupOutline": "#d6dfe8"
+    },
+    "sizes": {
+      "density": "default",
+      "pagePadding": "16px",
+      "groupGap": "12px",
+      "groupBorderRadius": "10px",
+      "widgetGap": "8px"
+    }
+  },
+  {
+    "id": "8d8b83d0302c4112",
+    "type": "ui-template",
+    "z": "2e926dc3c6d3e6e3",
+    "name": "Read-only status and trajectory",
+    "group": "78e1d5c13fd62465",
+    "page": "",
+    "ui": "",
+    "order": 1,
+    "width": 12,
+    "height": 0,
+    "format": "<template>\n  <div class=\"warehouse-monitor\">\n    <div v-if=\"!current\" class=\"wm-alert\">NINCS FRISS KAPCSOLAT A FELÜLETTEL · az értékek nem aktuálisak</div>\n    <div v-else :class=\"['wm-alert', s.freshness === 'LIVE' ? 'wm-ok' : '']\">\n      MQTT: {{ s.connected ? 'kapcsolódva' : 'nincs kapcsolat' }} · {{ s.freshness }} · csak megfigyelés\n    </div>\n    <div class=\"wm-cards\">\n      <section><small>AUTONÓM ÁLLAPOT</small><strong :class=\"isFault ? 'wm-fault' : ''\">{{ current && s.state ? s.state : 'ISMERETLEN' }}</strong><p>Megfigyelt ROS állapotjelzés</p></section>\n      <section><small>BECSÜLT POZÍCIÓ · ODOM</small><strong>{{ current && s.position ? s.position.x.toFixed(2) + ' / ' + s.position.y.toFixed(2) + ' m' : '—' }}</strong><p>X / Y, nem független fizikai mérés</p></section>\n      <section><small>KIADOTT PARANCS</small><strong>{{ current && s.command ? s.command.linear.toFixed(2) + ' m/s' : '—' }}</strong><p>{{ current && s.command ? s.command.angular.toFixed(2) + ' rad/s' : 'Nincs friss adat' }} · nem keréksebesség</p></section>\n    </div>\n    <div class=\"wm-columns\">\n      <section>\n        <h3>Becsült odometriai pálya</h3>\n        <p>Utolsó 160 mozgásminta · változó tengelytartomány</p>\n        <svg viewBox=\"0 0 360 260\" role=\"img\" aria-label=\"Odometriai pálya\">\n          <rect x=\"38\" y=\"12\" width=\"302\" height=\"216\" rx=\"4\" fill=\"#f3f6fa\" stroke=\"#d7dfe9\"/>\n          <path d=\"M38 228H340 M38 12V228\" fill=\"none\" stroke=\"#8193a6\"/>\n          <g v-for=\"i in [1,2,3]\" :key=\"i\" stroke=\"#d7dfe9\" stroke-dasharray=\"3 4\">\n            <line :x1=\"38+i*75.5\" y1=\"12\" :x2=\"38+i*75.5\" y2=\"228\"/><line x1=\"38\" :y1=\"12+i*54\" x2=\"340\" :y2=\"12+i*54\"/>\n          </g>\n          <polyline :points=\"points\" fill=\"none\" stroke=\"#177d90\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n          <circle v-if=\"current && s.position\" :cx=\"px(s.position.x)\" :cy=\"py(s.position.y)\" r=\"5\" fill=\"#177d90\" stroke=\"white\" stroke-width=\"2\"/>\n          <text x=\"38\" y=\"246\" font-size=\"10\">{{ bounds.minX.toFixed(1) }}</text><text x=\"340\" y=\"246\" text-anchor=\"end\" font-size=\"10\">{{ bounds.maxX.toFixed(1) }}</text>\n          <text x=\"190\" y=\"258\" text-anchor=\"middle\" font-size=\"10\">x (m)</text><text x=\"35\" y=\"20\" text-anchor=\"end\" font-size=\"10\">{{ bounds.maxY.toFixed(1) }}</text><text x=\"35\" y=\"228\" text-anchor=\"end\" font-size=\"10\">{{ bounds.minY.toFixed(1) }}</text><text x=\"8\" y=\"120\" font-size=\"10\" transform=\"rotate(-90 8 120)\">y (m)</text>\n        </svg>\n        <p v-if=\"!current || !s.position\">A vonal történeti megfigyelés, nincs aktuális pozíciójelölő.</p>\n      </section>\n      <section>\n        <h3>Autonóm események</h3>\n        <p>Utolsó 16 megfigyelt átmenet · történeti adatok</p>\n        <ol class=\"wm-events\">\n          <li v-for=\"(e,i) in [...(s.events || [])].reverse()\" :key=\"i\"><span :class=\"e.state.startsWith('FAULT') ? 'wm-fault' : ''\">{{ e.state }}</span><small>MQTT kapcsolat #{{ e.session }}</small></li>\n        </ol>\n        <p v-if=\"!(s.events || []).length\">Még nincs állapotjelzés.</p>\n      </section>\n    </div>\n    <div class=\"wm-counters\">\n      <span>Fogadott állapot: <b>{{ s.counts?.state || 0 }}</b></span>\n      <span>Odometria: <b>{{ s.counts?.odometry || 0 }}</b></span>\n      <span>Parancs: <b>{{ s.counts?.command || 0 }}</b></span>\n      <span>Elutasított: <b>{{ s.rejected || 0 }}</b></span>\n    </div>\n    <p class=\"wm-note\">Szimulált CPS. A fogadott üzenetek száma nem kézbesítési garancia, a megfigyelő nem biztonsági vezérlő.</p>\n  </div>\n</template>\n<script>\nexport default {\n  data() { return { lastReceipt: 0, now: Date.now(), timer: null } },\n  computed: {\n    s() { return this.msg?.payload || { freshness: 'STALE', events: [], trail: [] } },\n    current() { return this.lastReceipt > 0 && this.now - this.lastReceipt <= 2000 },\n    isFault() { return this.current && this.s.state?.startsWith('FAULT') },\n    bounds() {\n      const t = [...(this.s.trail || []), ...(this.s.position ? [this.s.position] : [])];\n      let minX = Math.min(0,...t.map(p=>p.x)), maxX = Math.max(1,...t.map(p=>p.x));\n      let minY = Math.min(0,...t.map(p=>p.y)), maxY = Math.max(1,...t.map(p=>p.y));\n      return {minX:minX-.15,maxX:maxX+.15,minY:minY-.15,maxY:maxY+.15};\n    },\n    points() { return (this.s.trail || []).map(p=>this.px(p.x)+','+this.py(p.y)).join(' ') }\n  },\n  watch: { msg: { handler() { this.lastReceipt=Date.now(); this.now=this.lastReceipt }, deep: true } },\n  mounted() { this.timer=setInterval(()=>{this.now=Date.now()},250) },\n  unmounted() { clearInterval(this.timer) },\n  methods: {\n    px(x) { return 38+302*(x-this.bounds.minX)/(this.bounds.maxX-this.bounds.minX) },\n    py(y) { return 228-216*(y-this.bounds.minY)/(this.bounds.maxY-this.bounds.minY) }\n  }\n}\n</script>\n<style>\n.warehouse-monitor { font-family: system-ui,sans-serif; color:#1e3044; padding: 8px; }\n.warehouse-monitor h3 { margin:0 0 5px; font-size:16px; }\n.warehouse-monitor p { color:#576b80; margin:4px 0; font-size:12px; }\n.wm-alert { background:#fff0d6; color:#78450b; border:1px solid #e8c690; border-radius:8px; padding:12px; font-weight:650; }\n.wm-ok { background:#e9f4f1; color:#185b4f; border-color:#afcfc7; }\n.wm-cards,.wm-columns { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:12px 0; }\n.wm-columns { grid-template-columns:1fr 1fr; }\n.warehouse-monitor section { border:1px solid #d6dfe8; border-radius:10px; padding:14px; min-width:0; background:#fff; }\n.warehouse-monitor small { display:block; font-size:11px; font-weight:650; color:#65778a; margin-bottom:5px; }\n.warehouse-monitor strong { display:block; font-size:20px; line-height:1.35; overflow-wrap:anywhere; }\n.warehouse-monitor svg { width:100%; max-height:270px; margin:6px 0; }\n.wm-fault { color:#a82424 !important; }\n.wm-events { padding-left:22px; max-height:300px; overflow:auto; margin:8px 0; }\n.wm-events li { margin:6px 0; border-bottom:1px solid #edf0f3; font-size:13px; overflow-wrap:anywhere; }\n.wm-counters { display:flex; flex-wrap:wrap; gap:20px; padding:12px 4px; font-size:13px; }\n.wm-note { border-top:1px solid #d6dfe8; padding-top:10px; }\n@media(max-width:700px) { .wm-cards,.wm-columns { grid-template-columns:1fr; } }\n</style>\n",
+    "storeOutMessages": false,
+    "passthru": false,
+    "resendOnRefresh": false,
+    "templateScope": "local",
+    "className": "",
+    "x": 710,
+    "y": 220,
+    "wires": [
+      []
+    ]
+  }
+]
