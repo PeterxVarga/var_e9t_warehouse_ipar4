@@ -115,8 +115,12 @@ Ez a projekt saját mérnöki elfogadási mátrixa, nem az oktató hivatalos pon
 | R5 | Eredmények reprodukálhatósága | Konténer, tesztfuttató, forrásrevízió | [Futtatás](usage.md) |
 | R6 | Mérések nyomon követése, elkülönített kimenetek | Offline KPI-kiértékelő | [JSON](industry4-kpis.json) és hét offline teszt |
 
+## Élő M2M-adatút
+
+A külön [telemetria-integráció](../industry4/README.md) a ROS 2/DDS végpontokat MQTT-alapú megfigyeléssel egészíti ki. Az upstream mqtt_client, a Mosquitto broker és a független Paho fogyasztó nem változtatja meg a robotvezérlést. A [mérési rekord](../industry4/qualification-20261209.json) a tényleges recovery-fault szimuláció és az MQTT megfigyelés egyezését igazolja. A korábbi offline KPI-k továbbra is történeti bizonyítékok; az élő adatút új kísérlet, egyetlen forgatókönyvvel.
+
 ## Korlátok és források
 
-Az eredeti robotmodell ismert térképet, szimulált szenzorokat, alacsony sebességet és helyi ROS-tartományt használ. Ez nem valós hardveres biztonsági minősítés; a vezérlőhiba vagy a parancshíd kiesése más biztonsági megoldást is igényelhetne. A mérési eredmények forrásrevíziója változatlanul fel van tüntetve. Az ipari kiegészítés nem új fizikai szimulációs kísérlet.
+Az eredeti robotmodell ismert térképet, szimulált szenzorokat, alacsony sebességet és helyi ROS-tartományt használ. Ez nem valós hardveres biztonsági minősítés; a vezérlőhiba vagy a parancshíd kiesése más biztonsági megoldást is igényelhetne. A mérési eredmények forrásrevíziója változatlanul fel van tüntetve. Az offline KPI-kiértékelés nem új fizikai kísérlet; az élő telemetria külön, új szimulációs kísérlet.
 
 A robotikai algoritmusok, ROS és Gazebo szakirodalmi háttere a [README hivatkozásai](../README.md#references) között található. Az egyetemi jelentés külön dokumentum, nem része ennek a forráskód-repositorynak.
