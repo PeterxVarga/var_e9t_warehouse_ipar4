@@ -1,0 +1,63 @@
+{
+  "source_commit": "ad1a3d352fc6557e5875b9fe3b2ad2fb0ddc2031",
+  "source_run": "https://github.com/PeterxVarga/var_e9t_warehouse/actions/runs/48295426348",
+  "measurement_scope": "Historical Gazebo qualification; not a production workload",
+  "expected_completion_cases_passed": 3,
+  "expected_safe_hold_cases_passed": 3,
+  "total_physical_samples": 33228,
+  "max_completion_depot_error_m": 0.049039524516375686,
+  "cases": {
+    "normal": {
+      "outcome": "depot_return",
+      "physical_samples": 2451,
+      "verified_rest_sim_s": 5.0120000000000005,
+      "sampled_collisions": 0,
+      "depot_error_m": 0.04868794237581348
+    },
+    "detour": {
+      "outcome": "depot_return",
+      "physical_samples": 17283,
+      "verified_rest_sim_s": 5.008,
+      "sampled_collisions": 0,
+      "depot_error_m": 0.04885865599692498,
+      "blocked_to_replan_sim_s": 0.552
+    },
+    "mid_edge": {
+      "outcome": "depot_return",
+      "physical_samples": 10749,
+      "verified_rest_sim_s": 5.001,
+      "sampled_collisions": 0,
+      "depot_error_m": 0.049039524516375686,
+      "blocked_to_replan_sim_s": 9.199
+    },
+    "unreachable": {
+      "outcome": "expected_safe_hold",
+      "physical_samples": 442,
+      "verified_rest_sim_s": 5.010000000000001,
+      "sampled_collisions": 0
+    },
+    "scan_loss": {
+      "outcome": "expected_safe_hold",
+      "physical_samples": 445,
+      "verified_rest_sim_s": 5.011,
+      "sampled_collisions": 0,
+      "interruption_to_fault_sim_s": 0.363
+    },
+    "recovery_scan_loss": {
+      "outcome": "expected_safe_hold",
+      "physical_samples": 1858,
+      "verified_rest_sim_s": 5.008,
+      "sampled_collisions": 0,
+      "interruption_to_fault_sim_s": 0.35,
+      "post_fault_nonzero_commands": 0
+    }
+  },
+  "not_measured": [
+    "plant throughput",
+    "OEE",
+    "energy",
+    "cost savings",
+    "hardware safety"
+  ],
+  "evidence_sha256": "aefccadd5027ea932729cb0da0126c6264c137001148c61b676f2b8a63304ae2"
+}

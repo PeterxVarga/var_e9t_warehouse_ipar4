@@ -6,6 +6,7 @@ Start with the [project README](../README.md) for a brief overview, recorded dem
 
 | Page | Contents |
 | --- | --- |
+| [Industry 4.0 system and KPI analysis](industry4.md) | CPS boundary, communication, industrial use case, traceability and limitations |
 | [Run and reproduce](usage.md) | Container setup, interactive launches, arguments and regression tests |
 | [Architecture and interfaces](system.md) | Graph planning, controller, ROS topics, services, QoS and TF |
 | [Autonomous obstacle mode](autonomous-obstacles.md) | One-command validation, LiDAR, recovery, replanning and operating limits |

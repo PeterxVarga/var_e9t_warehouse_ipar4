@@ -7,8 +7,8 @@ For automated physical verification from a clean clone, start with the [one-comm
 The project uses ROS 2 Humble and Gazebo Fortress. The container setup was tested on Fedora with rootless Podman.
 
 ```bash
-git clone https://github.com/PeterxVarga/var_e9t_warehouse.git
-cd var_e9t_warehouse
+git clone https://github.com/PeterxVarga/var_e9t_warehouse_ipar4.git
+cd var_e9t_warehouse_ipar4
 podman build -f Containerfile -t localhost/var-e9t-warehouse:humble .
 podman run --rm -it --name warehouse-demo-interactive \
   --network private --ipc private \

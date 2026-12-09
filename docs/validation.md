@@ -1,6 +1,6 @@
 # Validation and results
 
-This page distinguishes offline graph benchmarks, physical simulation and hosted continuous integration. All physical measurements are from Gazebo, not real hardware.
+This page preserves the original autonomous project evidence with its source revisions. The Industry 4.0 analysis of these measurements is described in [industry4.md](industry4.md). This page distinguishes offline graph benchmarks, physical simulation and hosted continuous integration. All physical measurements are from Gazebo, not real hardware.
 
 ## Route-ordering comparison
 
@@ -40,7 +40,7 @@ The workflow runs automatically on pushes to main and pull requests. The default
 
 The [December 9 GitHub Actions run](https://github.com/PeterxVarga/var_e9t_warehouse/actions/runs/48288953524) completed all four package builds and 987 regression tests (458 planning, 529 control, zero failures, errors or skips). Both physical smoke cases passed: unreachable-route hold and scan-loss hold. The downloaded XML and JSON reports were independently checked; [the retained result](ci-validation-20261209.json) records the source tree, image ID, report checksums and physical outcomes. Downloadable raw workflow artifacts are retained for 30 days.
 
-[Current CI runs](https://github.com/PeterxVarga/var_e9t_warehouse/actions/workflows/ros2-validation.yml) · [Run instructions](usage.md#run-the-regression-suite).
+[Original autonomous project CI runs](https://github.com/PeterxVarga/var_e9t_warehouse/actions/workflows/ros2-validation.yml) · [Industry 4.0 CI runs](https://github.com/PeterxVarga/var_e9t_warehouse_ipar4/actions/workflows/ros2-validation.yml) · [Run instructions](usage.md#run-the-regression-suite).
 
 ## Recovery-fault correction (December 9)
 

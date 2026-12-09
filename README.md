@@ -1,14 +1,29 @@
-# Autonomous warehouse robot
+# Ipar 4.0 – kiberfizikai raktárrobot
 
 ROS 2 Python project by Varga Péter, Széchenyi István University (2026/27/1).
-Course: [Autonóm járművek és robotok programozása (GKNB_AUTM078)](https://sze-info.github.io/ajr/).
+Tárgy: Ipar 4.0 technológiák (GKNB_INTM087).
+
+**Eredet:** a saját [autonóm raktárrobot projekt](https://github.com/PeterxVarga/var_e9t_warehouse) kvalifikált `94cc480` változatának önálló továbbfejlesztése. A korábbi robotikai implementáció, commitelőzmény és mérési bizonyíték megmaradt. Az eredeti repó változatlan.
 
 [![ROS 2 Humble](https://img.shields.io/badge/ROS_2-Humble-34aec5)](https://docs.ros.org/en/humble/)
-[![ROS 2 validation](https://github.com/PeterxVarga/var_e9t_warehouse/actions/workflows/ros2-validation.yml/badge.svg?branch=main)](https://github.com/PeterxVarga/var_e9t_warehouse/actions/workflows/ros2-validation.yml)
+[![ROS 2 validation](https://github.com/PeterxVarga/var_e9t_warehouse_ipar4/actions/workflows/ros2-validation.yml/badge.svg?branch=main)](https://github.com/PeterxVarga/var_e9t_warehouse_ipar4/actions/workflows/ros2-validation.yml)
 
 **ENG:** A differential-drive robot visits pickup points in a simulated warehouse and returns to its depot. The project compares FIFO, nearest neighbor and 2-opt ordering. The robot can detect physical obstacles with a simulated LiDAR, stop, recover to a graph node and autonomously replan. Manual closure services remain available.
 
 **HUN:** Autonóm raktárrobot szimulációja. A robot komissiózási pontokat keres fel, majd visszatér a depóba. A projekt három útvonaltervezési stratégiát hasonlít össze, és LiDAR-alapú akadályérzékeléssel önállóan újratervez. A kézi folyosólezárás továbbra is használható.
+
+## Ipari felhasználási eset
+
+A komissiózási megbízások teljesítése során az útvonalhossz és a menetidő csökkentése, az állapotok megfigyelése, valamint a kiesések kezelése a cél. A Gazebo fizikai folyamata, az időbélyegzett szenzorjelek, a ROS 2/DDS adatút és a visszacsatolt vezérlés együtt alkotják a szimulált CPS-t. A LiDAR akadályt észlel, a vezérlő szükség esetén megállítja a robotot, majd az ismert gráfon újratervez. A kezelő megfigyelheti a tervet és a rendszerállapotot.
+
+- [Ipar 4.0 rendszerleírás, CPS, UML és verifikáció](docs/industry4.md)
+- [Ipari mérőszámok – reprodukálható offline kiértékelés](docs/industry4-kpis.json)
+
+```bash
+python3 scripts/industry4_kpis.py
+```
+
+A kiértékelés az eredeti, teljes CI-kampány hat mérési rekordját dolgozza fel, nem indít szimulációt. A sikeres küldetést és az elvárt biztonsági leállást külön kezeli. Nem állít üzemi OEE-t vagy költségmegtakarítást.
 
 ![Autonomous recovery and replanning in Gazebo and RViz](docs/images/warehouse-autonomous-demo.gif)
 
@@ -19,8 +34,8 @@ Course: [Autonóm járművek és robotok programozása (GKNB_AUTM078)](https://s
 On Linux with Podman and Git, clone this repository and run:
 
 ```bash
-git clone https://github.com/PeterxVarga/var_e9t_warehouse.git
-cd var_e9t_warehouse
+git clone https://github.com/PeterxVarga/var_e9t_warehouse_ipar4.git
+cd var_e9t_warehouse_ipar4
 bash scripts/run_autonomous_demo.sh
 ```
 
@@ -76,6 +91,8 @@ flowchart LR
 
 ## Results
 
+The robot measurements below originate from the upstream autonomous project, before the Industry 4.0 adaptation. They retain their original source revisions and environment.
+
 | Strategy | Planned distance | Mission duration (simulation s) |
 | --- | ---: | ---: |
 | FIFO | 32 m | 264.805–267.367 |
@@ -86,12 +103,12 @@ For the tested three-request mission, NN + 2-opt reduced planned distance by 25%
 
 | Validation | Recorded result |
 | --- | --- |
-| Regression tests (full hosted CI) | 988/988; zero failures, errors or skips |
-| Physical autonomous scenarios (full hosted CI) | 6/6 passed on one source revision; 33,228 physical samples, zero sampled collisions |
+| Regression tests (inherited full hosted CI) | 988/988; zero failures, errors or skips |
+| Physical autonomous scenarios (inherited full hosted CI) | 6/6 passed on one source revision; 33,228 physical samples, zero sampled collisions |
 | Graphical mid-edge recovery | 14,598 physical samples, zero sampled collisions, 4.82 cm depot error |
 | One-command mid-edge reproduction | Passed fresh build and full mission |
 
-[Full CI qualification](docs/full-ci-validation-20261209.json) · [Recovery fault before/after evidence](docs/recovery-fault-validation-20261209.json) · [Measurement methods, source revisions and limitations](docs/validation.md) · [Ordering benchmark](docs/ordering-comparison.md) · [GitHub Actions](https://github.com/PeterxVarga/var_e9t_warehouse/actions/workflows/ros2-validation.yml).
+[Full CI qualification](docs/full-ci-validation-20261209.json) · [Recovery fault before/after evidence](docs/recovery-fault-validation-20261209.json) · [Measurement methods, source revisions and limitations](docs/validation.md) · [Ordering benchmark](docs/ordering-comparison.md) · [GitHub Actions](https://github.com/PeterxVarga/var_e9t_warehouse_ipar4/actions/workflows/ros2-validation.yml).
 
 ## Scope
 
