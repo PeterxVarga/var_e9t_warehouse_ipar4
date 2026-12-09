@@ -46,10 +46,13 @@ jobs:
       - name: Replay captured MQTT into actual browser
         working-directory: industry4/dashboard
         run: |
-          npx --no-install playwright install --with-deps chromium
+          # Ubuntu 24.04 provides an AppArmor userns profile for installed Chrome.
+          # Keep Chromium sandboxing enabled; do not change host security policy.
+          export WAREHOUSE_CHROMIUM=/opt/google/chrome/chrome
+          test -x "$WAREHOUSE_CHROMIUM"
+          "$WAREHOUSE_CHROMIUM" --version
           input="$(find "$RUNNER_TEMP" -path '*/dashboard-trial/mqtt-trial/mqtt.jsonl' -print -quit)"
           test -s "$input"
-          export WAREHOUSE_CHROMIUM="$(node -e 'console.log(require("playwright").chromium.executablePath())')"
           node test/replay.mjs "$input" "$RUNNER_TEMP/dashboard-browser"
       - name: Upload qualification evidence
         if: always()

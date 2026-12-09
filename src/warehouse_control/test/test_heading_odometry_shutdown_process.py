@@ -92,7 +92,11 @@ class Probe:
     def until(self, predicate, sensors=False, timeout=8):
         deadline = time.monotonic() + timeout
         while not predicate():
-            assert time.monotonic() < deadline, 'probe deadline exceeded'
+            assert time.monotonic() < deadline, (
+                f'probe deadline exceeded: samples={self.count}, outputs={len(self.outputs)}, '
+                f'commands={self.commands[-10:]}, last_pose='
+                f'{self.outputs[-1].pose.pose.position if self.outputs else None}, '
+                f'logs={[path.read_text() for _, path in self.processes]}')
             assert all(p.poll() is None for p, _ in self.processes), [
                 path.read_text() for _, path in self.processes]
             self.pump(sensors=sensors)
