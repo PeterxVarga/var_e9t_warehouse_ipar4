@@ -1,0 +1,66 @@
+name: Industry 4.0 live supervision
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'industry4/**'
+      - '.github/workflows/industry4-supervision.yml'
+      - 'src/**'
+      - 'Containerfile'
+      - 'scripts/validate_autonomous_obstacles.py'
+      - 'scripts/validate_route_following.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: industry4-supervision-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  supervision:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install verified Node.js runtime
+        run: |
+          mkdir -p "$RUNNER_TEMP/warehouse-node"
+          curl -fsSL https://nodejs.org/dist/v24.19.0/node-v24.19.0-linux-x64.tar.xz -o "$RUNNER_TEMP/warehouse-node.tar.xz"
+          echo "14b342e71204f811bde6153be8e04b62aef63c236fef92b55f9c83154b409647  $RUNNER_TEMP/warehouse-node.tar.xz" | sha256sum -c -
+          tar -xJf "$RUNNER_TEMP/warehouse-node.tar.xz" -C "$RUNNER_TEMP/warehouse-node" --strip-components=1
+          echo "$RUNNER_TEMP/warehouse-node/bin" >> "$GITHUB_PATH"
+      - name: Node-RED flow and observation controls
+        working-directory: industry4/dashboard
+        run: |
+          node --version
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          npm test
+          python3 generate_flows.py
+          git diff --exit-code -- flows.json
+      - name: Live robot and read-only supervision
+        env:
+          CONTAINER_ENGINE: docker
+          TMPDIR: ${{ runner.temp }}
+        run: bash industry4/run_demo.sh --dashboard
+      - name: Replay captured MQTT into actual browser
+        working-directory: industry4/dashboard
+        run: |
+          # Ubuntu 24.04 provides an AppArmor userns profile for installed Chrome.
+          # Keep Chromium sandboxing enabled; do not change host security policy.
+          export WAREHOUSE_CHROMIUM=/opt/google/chrome/chrome
+          test -x "$WAREHOUSE_CHROMIUM"
+          "$WAREHOUSE_CHROMIUM" --version
+          input="$(find "$RUNNER_TEMP" -path '*/dashboard-trial/mqtt-trial/mqtt.jsonl' -print -quit)"
+          test -s "$input"
+          node test/replay.mjs "$input" "$RUNNER_TEMP/dashboard-browser"
+      - name: Upload qualification evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: industry4-supervision-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/warehouse-industry4-mqtt.*/evidence/
+            ${{ runner.temp }}/dashboard-browser/
+          if-no-files-found: warn
+          retention-days: 30

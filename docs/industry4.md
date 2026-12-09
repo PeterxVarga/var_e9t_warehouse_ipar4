@@ -119,6 +119,10 @@ Ez a projekt saját mérnöki elfogadási mátrixa, nem az oktató hivatalos pon
 
 A külön [telemetria-integráció](../industry4/README.md) a ROS 2/DDS végpontokat MQTT-alapú megfigyeléssel egészíti ki. Az upstream mqtt_client, a Mosquitto broker és a független Paho fogyasztó nem változtatja meg a robotvezérlést. A [mérési rekord](../industry4/qualification-20261209.json) a tényleges recovery-fault szimuláció és az MQTT megfigyelés egyezését igazolja. A korábbi offline KPI-k továbbra is történeti bizonyítékok; az élő adatút új kísérlet, egyetlen forgatókönyvvel.
 
+## Ipari felügyeleti réteg
+
+A [Node-RED és FlowFuse dashboard](../industry4/dashboard/README.md) a meglévő MQTT-adatút önálló, csak olvasó fogyasztója. A becsült pozíció, a sebességparancs és az autonóm állapot elkülönül. A frissességi és kapcsolati kapuk a felületen ismeretlennek jelölik a hiányzó aktuális adatot. A megfigyelő nem irányítja a robotot.
+
 ## Korlátok és források
 
 Az eredeti robotmodell ismert térképet, szimulált szenzorokat, alacsony sebességet és helyi ROS-tartományt használ. Ez nem valós hardveres biztonsági minősítés; a vezérlőhiba vagy a parancshíd kiesése más biztonsági megoldást is igényelhetne. A mérési eredmények forrásrevíziója változatlanul fel van tüntetve. Az offline KPI-kiértékelés nem új fizikai kísérlet; az élő telemetria külön, új szimulációs kísérlet.

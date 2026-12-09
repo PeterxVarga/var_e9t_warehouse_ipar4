@@ -42,6 +42,7 @@ class Probe:
                 (time.monotonic(), m.linear.x, m.angular.z)), qos_profile_sensor_data)
         self.count = 0
         self.heading = .2
+        self.stationary = False
 
     def start(self, executable, *args):
         prefix = Path(get_package_prefix('warehouse_control'))
@@ -66,8 +67,11 @@ class Probe:
             m.header.stamp.sec, m.header.stamp.nanosec = divmod(t, 1_000_000_000)
         wheel.header.frame_id, wheel.child_frame_id = 'odom', 'warehouse_robot/base_link'
         wheel.pose.pose.orientation.w = 1.
-        wheel.pose.pose.position.x = self.count * .0002
-        wheel.twist.twist.linear.x, wheel.twist.twist.angular.z = .12, .03
+        # Stationary depot feedback for controller startup: timestamps still
+        # advance, but no synthetic displacement occurs before a command.
+        if not self.stationary:
+            wheel.pose.pose.position.x = self.count * .0002
+            wheel.twist.twist.linear.x, wheel.twist.twist.angular.z = .12, .03
         wheel.twist.covariance[0] = .04
         imu.header.frame_id = 'warehouse_robot/base_link/imu_heading'
         angle = (.3 + self.heading) / 2  # Installed sensor mount plus body heading.
@@ -92,7 +96,11 @@ class Probe:
     def until(self, predicate, sensors=False, timeout=8):
         deadline = time.monotonic() + timeout
         while not predicate():
-            assert time.monotonic() < deadline, 'probe deadline exceeded'
+            assert time.monotonic() < deadline, (
+                f'probe deadline exceeded: samples={self.count}, outputs={len(self.outputs)}, '
+                f'commands={self.commands[-10:]}, last_pose='
+                f'{self.outputs[-1].pose.pose.position if self.outputs else None}, '
+                f'logs={[path.read_text() for _, path in self.processes]}')
             assert all(p.poll() is None for p, _ in self.processes), [
                 path.read_text() for _, path in self.processes]
             self.pump(sensors=sensors)
@@ -176,6 +184,9 @@ def test_installed_shutdown(probe, state, signum, repeated):
 @pytest.mark.parametrize('signum', [signal.SIGINT, signal.SIGTERM])
 def test_estimator_exit_stops_and_latches_mission_controller(probe, signum):
     probe.heading = 0.  # The mission requires the fresh depot heading at startup.
+    # This is a feedback-loss test, not a closed-loop movement simulation.
+    # An arbitrarily slow discovery must not move the robot away from its depot.
+    probe.stationary = True
     p, log = probe.estimator()
     probe.until(lambda: len(probe.outputs) >= 3, sensors=True)
     controller, controller_log = probe.start(

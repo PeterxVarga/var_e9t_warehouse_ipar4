@@ -39,6 +39,14 @@ bash industry4/run_demo.sh
 
 A telemetria nem vesz részt a mozgás szabályozásában. Az eredeti robotikai mérések és az ipari kiegészítés külön forrásbizonyítékkal rendelkeznek.
 
+A [Node-RED ipari felügyelet](industry4/dashboard/README.md) a megfigyelt MQTT-adatokat állapotnézetben, odometriai pályán és eseménylistában jeleníti meg. Helyi megtekintéshez:
+
+```bash
+WAREHOUSE_DASHBOARD_OPEN=1 bash industry4/run_demo.sh --dashboard
+```
+
+A böngésző címe a szimuláció ideje alatt http://127.0.0.1:1880/dashboard/overview . A felület csak olvasó; a broker nem kap publikált portot.
+
 ## Quick start: reproduce autonomous obstacle handling
 
 On Linux with Podman and Git, clone this repository and run:
