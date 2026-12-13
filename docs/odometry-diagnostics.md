@@ -203,7 +203,7 @@ python3 /workspace/scripts/validate_route_following.py \
   --output /workspace/log/new-route-run
 ```
 
-[Machine-readable measurements](odometry-diagnostics-results.json) include
+[Machine-readable measurements](evidence/odometry-diagnostics-results.json) include
 training inputs, per-run outcomes, waypoint vectors, summary statistics, model
 audits and source hashes. The ignored `log/odometry-diagnostics/` directory holds
 raw timestamped physical/odom/command streams, logs, fit parameters and temporary

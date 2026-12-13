@@ -3,7 +3,7 @@
   <name>warehouse_planning</name>
   <version>0.1.0</version>
   <description>Validated warehouse aisle graph and shortest-path planning.</description>
-  <maintainer email="vargapeter389@gmail.com">Péter Varga</maintainer>
+  <maintainer email="PeterxVarga@users.noreply.github.com">Péter Varga</maintainer>
   <license>BSD-3-Clause</license>
   <buildtool_depend>ament_python</buildtool_depend>
   <exec_depend>ament_index_python</exec_depend>

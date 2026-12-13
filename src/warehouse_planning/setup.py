@@ -13,7 +13,7 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='Péter Varga',
-    maintainer_email='vargapeter389@gmail.com',
+    maintainer_email='PeterxVarga@users.noreply.github.com',
     description='Validated warehouse aisle graph and shortest-path planning.',
     license='BSD-3-Clause',
     tests_require=['pytest'],

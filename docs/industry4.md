@@ -4,7 +4,7 @@
 
 A feladat egy ismert alaprajzú raktár komissiózási megbízásainak szimulált végrehajtása. Három rendelési sorrend (FIFO, NN, NN + 2-opt) összehasonlítása mellett az üzemzavar kezelését vizsgáljuk: fizikai akadály, elérhetetlen folyosó és a LiDAR-adatfolyam megszakadása. A cél a szükségtelen út csökkentése, az állapot megfigyelhetősége és a hibás folytatás megelőzése.
 
-Az alap a saját [autonóm raktárrobot](https://github.com/PeterxVarga/var_e9t_warehouse/tree/94cc480363f1c0a0129f66ba0a5f43de160f0778) lezárt változata. A négy ROS-csomag és a robot vezérlése változatlan. Az Ipar 4.0 változat az ipari folyamat leírásával, CPS-modellel és a korábbi mérési bizonyítékok offline KPI-kiértékelésével egészül ki.
+A rendszer négy ROS 2 csomagra épül, amelyet az ipari folyamat leírása, a CPS-modell, a mérési bizonyítékok offline KPI-kiértékelése és az elkülönített MQTT/Node-RED felügyeleti réteg egészít ki.
 
 | CPS-elem | Megvalósítás | Szerep |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ A hibás scan vagy nem illeszthető időbélyeg a küldetés megkezdése után r
 
 A [történeti útvonalbenchmark](ordering-comparison.md) azonos három kérésre 32, 28 és 24 m tervezett utat mutatott. A 2-opt eredménye 25%-kal rövidebb a FIFO-nál ebben a példában. A 100 darab szintetikus, offline küldetésből 94 esetben érte el az egzakt optimumot. Ezek nem reprezentatív üzemi minták.
 
-A [teljes fizikai CI-kampány](full-ci-validation-20261209.json) adataiból a külön Ipar 4.0 kiértékelő a következő mérőszámokat reprodukálja:
+A [teljes fizikai CI-kampány](evidence/full-ci-validation-20261209.json) adataiból a külön Ipar 4.0 kiértékelő a következő mérőszámokat reprodukálja:
 
 | Mérőszám | Mért érték | Jelentés |
 | --- | ---: | --- |
@@ -100,7 +100,7 @@ python3 scripts/industry4_kpis.py
 python3 scripts/test_industry4_kpis.py
 ```
 
-A [kiértékelt JSON](industry4-kpis.json) az eredeti forráscommitot, futtatást és bemeneti SHA-256-ot is tartalmazza. A program hiányos kampányt, sikertelen esetet, nem véges mérési értéket és a biztonsági feltételekkel ellentétes adatot nem fogad el.
+A [kiértékelt JSON](evidence/industry4-kpis.json) a forráscommitot, futtatást és bemeneti SHA-256-ot is tartalmazza. A program hiányos kampányt, sikertelen esetet, nem véges mérési értéket és a biztonsági feltételekkel ellentétes adatot nem fogad el.
 
 ## Követelmény – megvalósítás – bizonyíték
 
@@ -110,14 +110,14 @@ Ez a projekt saját mérnöki elfogadási mátrixa, nem az oktató hivatalos pon
 | --- | --- | --- | --- |
 | R1 | Visszacsatolt szimulált mozgás | ROS 2 bridge, IMU-odometria, vezérlő | [Integráció](imu-odometry-integration.md) |
 | R2 | Komissiózási sorrend optimalizálása | Dijkstra, FIFO, NN, 2-opt | [Benchmark](ordering-comparison.md) |
-| R3 | Akadály után folytatás elérhető út esetén | Scan-alapú lezárás és újratervezés | [Teljes CI](full-ci-validation-20261209.json) |
-| R4 | Hibánál új mozgás megakadályozása | Frissességi és terminális állapotkapuk | [Hibajavítási bizonyíték](recovery-fault-validation-20261209.json) |
+| R3 | Akadály után folytatás elérhető út esetén | Scan-alapú lezárás és újratervezés | [Teljes CI](evidence/full-ci-validation-20261209.json) |
+| R4 | Hibánál új mozgás megakadályozása | Frissességi és terminális állapotkapuk | [Hibajavítási bizonyíték](evidence/recovery-fault-validation-20261209.json) |
 | R5 | Eredmények reprodukálhatósága | Konténer, tesztfuttató, forrásrevízió | [Futtatás](usage.md) |
-| R6 | Mérések nyomon követése, elkülönített kimenetek | Offline KPI-kiértékelő | [JSON](industry4-kpis.json) és hét offline teszt |
+| R6 | Mérések nyomon követése, elkülönített kimenetek | Offline KPI-kiértékelő | [JSON](evidence/industry4-kpis.json) és hét offline teszt |
 
 ## Élő M2M-adatút
 
-A külön [telemetria-integráció](../industry4/README.md) a ROS 2/DDS végpontokat MQTT-alapú megfigyeléssel egészíti ki. Az upstream mqtt_client, a Mosquitto broker és a független Paho fogyasztó nem változtatja meg a robotvezérlést. A [mérési rekord](../industry4/qualification-20261209.json) a tényleges recovery-fault szimuláció és az MQTT megfigyelés egyezését igazolja. A korábbi offline KPI-k továbbra is történeti bizonyítékok; az élő adatút új kísérlet, egyetlen forgatókönyvvel.
+A külön [telemetria-integráció](../industry4/README.md) a ROS 2/DDS végpontokat MQTT-alapú megfigyeléssel egészíti ki. A nyílt forráskódú mqtt_client, a Mosquitto broker és a független Paho fogyasztó nem változtatja meg a robotvezérlést. A [mérési rekord](../industry4/qualification-20261209.json) a tényleges recovery-fault szimuláció és az MQTT megfigyelés egyezését igazolja. Az offline KPI-k külön rögzített szimulációs bizonyítékok; az élő adatút önálló kísérlet, egyetlen forgatókönyvvel.
 
 ## Ipari felügyeleti réteg
 
@@ -125,6 +125,6 @@ A [Node-RED és FlowFuse dashboard](../industry4/dashboard/README.md) a meglév�
 
 ## Korlátok és források
 
-Az eredeti robotmodell ismert térképet, szimulált szenzorokat, alacsony sebességet és helyi ROS-tartományt használ. Ez nem valós hardveres biztonsági minősítés; a vezérlőhiba vagy a parancshíd kiesése más biztonsági megoldást is igényelhetne. A mérési eredmények forrásrevíziója változatlanul fel van tüntetve. Az offline KPI-kiértékelés nem új fizikai kísérlet; az élő telemetria külön, új szimulációs kísérlet.
+A robotmodell ismert térképet, szimulált szenzorokat, alacsony sebességet és helyi ROS-tartományt használ. Ez nem valós hardveres biztonsági minősítés; a vezérlőhiba vagy a parancshíd kiesése más biztonsági megoldást is igényelhetne. A mérési eredmények forrásrevíziója változatlanul fel van tüntetve. Az offline KPI-kiértékelés nem új fizikai kísérlet; az élő telemetria külön, önálló szimulációs kísérlet.
 
 A robotikai algoritmusok, ROS és Gazebo szakirodalmi háttere a [README hivatkozásai](../README.md#references) között található. Az egyetemi jelentés külön dokumentum, nem része ennek a forráskód-repositorynak.

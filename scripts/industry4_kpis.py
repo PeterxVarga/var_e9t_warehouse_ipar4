@@ -5,7 +5,7 @@ import json
 from math import isfinite
 from pathlib import Path
 
-DEFAULT = Path(__file__).resolve().parents[1] / "docs/full-ci-validation-20261209.json"
+DEFAULT = Path(__file__).resolve().parents[1] / "docs/evidence/full-ci-validation-20261209.json"
 COMPLETION = ("normal", "detour", "mid_edge")
 SAFE_HOLD = ("unreachable", "scan_loss", "recovery_scan_loss")
 CASES = COMPLETION + SAFE_HOLD

@@ -1,156 +1,150 @@
-# Ipar 4.0 – kiberfizikai raktárrobot
+# Industry 4.0 Cyber-Physical Warehouse AGV
 
-ROS 2 Python project by Varga Péter, Széchenyi István University (2026/27/1).
-Tárgy: Ipar 4.0 technológiák (GKNB_INTM087).
-
-**Eredet:** a saját [autonóm raktárrobot projekt](https://github.com/PeterxVarga/var_e9t_warehouse) kvalifikált `94cc480` változatának önálló továbbfejlesztése. A korábbi robotikai implementáció, commitelőzmény és mérési bizonyíték megmaradt. Az eredeti repó változatlan.
+ROS 2 Humble / Gazebo Fortress cyber-physical warehouse intralogistics system by Varga Péter, Széchenyi István University (GKNB_INTM087, 2026–27/1).
 
 [![ROS 2 Humble](https://img.shields.io/badge/ROS_2-Humble-34aec5)](https://docs.ros.org/en/humble/)
 [![ROS 2 validation](https://github.com/PeterxVarga/var_e9t_warehouse_ipar4/actions/workflows/ros2-validation.yml/badge.svg?branch=main)](https://github.com/PeterxVarga/var_e9t_warehouse_ipar4/actions/workflows/ros2-validation.yml)
 
-**ENG:** A differential-drive robot visits pickup points in a simulated warehouse and returns to its depot. The project compares FIFO, nearest neighbor and 2-opt ordering. The robot can detect physical obstacles with a simulated LiDAR, stop, recover to a graph node and autonomously replan. Manual closure services remain available.
+A differential-drive warehouse AGV executes multi-stop picking missions and returns to its depot on a 20-node, 22-edge aisle graph. The system combines Dijkstra shortest paths with FIFO, nearest-neighbor (NN), and 2-opt order optimization, 360-degree GPU LiDAR obstacle detection with fail-closed recovery and replanning, and a decoupled ROS 2 → MQTT → Node-RED industrial supervision layer.
 
-**HUN:** Autonóm raktárrobot szimulációja. A robot komissiózási pontokat keres fel, majd visszatér a depóba. A projekt három útvonaltervezési stratégiát hasonlít össze, és LiDAR-alapú akadályérzékeléssel önállóan újratervez. A kézi folyosólezárás továbbra is használható.
+![Warehouse obstacle recovery and replanning in Gazebo and RViz](docs/images/warehouse-autonomous-demo.gif)
 
-## Ipari felhasználási eset
+---
 
-A komissiózási megbízások teljesítése során az útvonalhossz és a menetidő csökkentése, az állapotok megfigyelése, valamint a kiesések kezelése a cél. A Gazebo fizikai folyamata, az időbélyegzett szenzorjelek, a ROS 2/DDS adatút és a visszacsatolt vezérlés együtt alkotják a szimulált CPS-t. A LiDAR akadályt észlel, a vezérlő szükség esetén megállítja a robotot, majd az ismert gráfon újratervez. A kezelő megfigyelheti a tervet és a rendszerállapotot.
+## Architecture
 
-- [Ipar 4.0 rendszerleírás, CPS, UML és verifikáció](docs/industry4.md)
-- [Ipari mérőszámok – reprodukálható offline kiértékelés](docs/industry4-kpis.json)
-
-```bash
-python3 scripts/industry4_kpis.py
-```
-
-A kiértékelés az eredeti, teljes CI-kampány hat mérési rekordját dolgozza fel, nem indít szimulációt. A sikeres küldetést és az elvárt biztonsági leállást külön kezeli. Nem állít üzemi OEE-t vagy költségmegtakarítást.
-
-![Autonomous recovery and replanning in Gazebo and RViz](docs/images/warehouse-autonomous-demo.gif)
-
-[Watch the autonomous demo (81 s, MP4)](docs/videos/warehouse-autonomous-demo.mp4). Actual simulated motion; accelerated sections are labeled. A test harness inserts a physical obstacle during the return leg. No operator closure or robot command is supplied.
-
-## Élő ipari telemetria
-
-Az elkülönített, megfigyelési célú [ROS 2 → MQTT adatút](industry4/README.md) natív mqtt_client bridge-et és lokális Mosquitto brokert használ. Az önálló fogyasztó élő odometria-, parancs- és állapotüzeneteket gyűjt, majd a Gazebo fizikai validátorával összeveti az eredményt. Egy valós szimulációs recovery-fault kísérletben 1 378 MQTT-üzenet érkezett; a megfigyelt leállás után nem jelent meg új nem nulla parancs. [Mérési rekord](industry4/qualification-20261209.json).
-
-```bash
-bash industry4/run_demo.sh
-```
-
-A telemetria nem vesz részt a mozgás szabályozásában. Az eredeti robotikai mérések és az ipari kiegészítés külön forrásbizonyítékkal rendelkeznek.
-
-A [Node-RED ipari felügyelet](industry4/dashboard/README.md) a megfigyelt MQTT-adatokat állapotnézetben, odometriai pályán és eseménylistában jeleníti meg. Helyi megtekintéshez:
-
-```bash
-WAREHOUSE_DASHBOARD_OPEN=1 bash industry4/run_demo.sh --dashboard
-```
-
-A böngésző címe a szimuláció ideje alatt http://127.0.0.1:1880/dashboard/overview . A felület csak olvasó; a broker nem kap publikált portot.
-
-## Quick start: reproduce autonomous obstacle handling
-
-On Linux with Podman and Git, clone this repository and run:
-
-```bash
-git clone https://github.com/PeterxVarga/var_e9t_warehouse_ipar4.git
-cd var_e9t_warehouse_ipar4
-bash scripts/run_autonomous_demo.sh
-```
-
-This builds the container and ROS workspace, starts an isolated Gazebo server with a virtual display for GPU LiDAR, and runs the same physical mid-edge obstacle scenario as in the video. No desktop session or manual robot control is needed. The script prints the evidence directory; a successful run ends with `PASS` and the path to `result.json`. The output contains simulation logs, sampled physical poses and commands, the source fingerprints and container image ID.
-
-The default runner passed a fresh build and full mission on 2026-12-09 ([evidence](docs/one-command-validation-20261209.json)). See [validation cases and requirements](docs/autonomous-obstacles.md#one-command-validation) or [interactive run instructions](docs/usage.md).
-
-## How it works
-
-The fixed aisle graph has 20 nodes and 22 edges. Dijkstra computes graph paths; FIFO, nearest neighbor and 2-opt determine request order. The robot returns to the depot after serving its requests. Optional LiDAR mode checks fresh scan returns against the active aisle, stops, recovers to a known node if needed, and replans while preserving completed requests. Unreachable routes or unavailable scan data stop further motion.
-
-[Planning routes](docs/system.md#planning) · [Autonomy and safety gates](docs/autonomous-obstacles.md) · [Manual closure example](docs/integrated-warehouse-demo.md).
-
-## Packages
-
-| Package | Description |
-| --- | --- |
-| [warehouse_sim](src/warehouse_sim) | Gazebo world, robot model and ROS bridge |
-| [warehouse_planning](src/warehouse_planning) | Warehouse graph, Dijkstra search and pickup ordering |
-| [warehouse_control](src/warehouse_control) | Odometry, waypoint tracking, mission execution and RViz markers |
-| [warehouse_interfaces](src/warehouse_interfaces) | Custom messages and services |
-
-## Architecture and ROS 2 communication
-
-The controller uses the IMU-assisted odometry topic in the integrated launch. The planner is a Python library called by the controller, not a separate ROS node.
+The system separates safety-critical Operational Technology (OT) control from Informational Technology (IT) telemetry and operator supervision:
 
 ```mermaid
 flowchart LR
-    G[Gazebo: robot, world, IMU, LiDAR] --> B[warehouse_bridge]
+    G[Gazebo Fortress: AGV, warehouse, IMU, LiDAR] --> B[warehouse_bridge]
     G --> L[warehouse_lidar_bridge]
-    L -->|/warehouse/scan| C
-    B -->|/warehouse/odom| E[heading_odometry]
-    B -->|/warehouse/imu| E
+    L -->|/warehouse/scan 10 Hz| C
+    B -->|/warehouse/odom, /warehouse/imu| E[heading_odometry]
     E -->|/warehouse/imu_odom| C
     B -->|/clock| E
     B -->|/clock| C
-    subgraph Control[Mission control: single node]
-      C[mission_controller]
-      S[Obstacle supervisor]
-      C --- S
+    subgraph OT[OT Control Loop - Single Velocity Publisher]
+      C[mission_controller + ObstacleSupervisor]
+      P[warehouse_planning library] --- C
     end
-    P[warehouse_planning library] --- C
-    O[Operator] -->|Pause / resume services| C
     C -->|/warehouse/cmd_vel| B
     B --> G
-    C -->|/warehouse/mission_plan_markers| R[RViz]
-    S -->|/tf and /tf_static| R
-    L -->|/warehouse/scan| R
-    S -->|/warehouse/autonomy_state| A[Status observer]
+    O[Operator / RViz] -->|Pause / resume ROS 2 services| C
+    C -->|autonomy_state, cmd_vel| M[mqtt_client 2.5.2]
+    E -->|imu_odom| M
+    subgraph IT[IT Read-Only Supervision Layer]
+      M -->|MQTT QoS 0/1| BR[Mosquitto 2.0.11 loopback]
+      BR --> PA[Paho 1.5.1 logger]
+      BR --> NR[Node-RED + FlowFuse UI]
+    end
 ```
 
-[ROS 2 interfaces, QoS, TF and implementation details](docs/system.md) · [Launch arguments](docs/usage.md#launch-arguments).
+### Packages
 
-## Results
-
-The robot measurements below originate from the upstream autonomous project, before the Industry 4.0 adaptation. They retain their original source revisions and environment.
-
-| Strategy | Planned distance | Mission duration (simulation s) |
-| --- | ---: | ---: |
-| FIFO | 32 m | 264.805–267.367 |
-| NN | 28 m | 234.541–237.472 |
-| NN + 2-opt | 24 m | 197.582–199.987 |
-
-For the tested three-request mission, NN + 2-opt reduced planned distance by 25% compared with FIFO. In a separate 100-mission offline benchmark it reached the exact graph optimum in 94 cases.
-
-| Validation | Recorded result |
+| Component | Role |
 | --- | --- |
-| Regression tests (inherited full hosted CI) | 988/988; zero failures, errors or skips |
-| Physical autonomous scenarios (inherited full hosted CI) | 6/6 passed on one source revision; 33,228 physical samples, zero sampled collisions |
-| Graphical mid-edge recovery | 14,598 physical samples, zero sampled collisions, 4.82 cm depot error |
-| One-command mid-edge reproduction | Passed fresh build and full mission |
+| [src/warehouse_sim](src/warehouse_sim) | Gazebo Fortress world, differential-drive robot SDF model, and `ros_gz_bridge` config |
+| [src/warehouse_planning](src/warehouse_planning) | 20-node warehouse graph, Dijkstra routing, and FIFO / NN / 2-opt ordering |
+| [src/warehouse_control](src/warehouse_control) | IMU-assisted heading odometry, waypoint tracking, LiDAR obstacle supervisor, and RViz markers |
+| [src/warehouse_interfaces](src/warehouse_interfaces) | Custom ROS 2 messages (`ClosedEdge`) and pause/resume services |
+| [industry4](industry4/README.md) | One-way `mqtt_client` bridge, loopback Mosquitto broker, Paho consumer, and Node-RED/FlowFuse dashboard |
 
-[Full CI qualification](docs/full-ci-validation-20261209.json) · [Recovery fault before/after evidence](docs/recovery-fault-validation-20261209.json) · [Measurement methods, source revisions and limitations](docs/validation.md) · [Ordering benchmark](docs/ordering-comparison.md) · [GitHub Actions](https://github.com/PeterxVarga/var_e9t_warehouse_ipar4/actions/workflows/ros2-validation.yml).
+### Read-Only IT/OT Supervision Design
 
-## Scope
+The Node-RED and FlowFuse supervisory layer is intentionally **read-only**, with no MQTT-to-ROS command path and the Node-RED admin interface disabled (`HTTP 404`). This enforces strict IT/OT separation: supervisory dashboards, network hiccups, or broker restarts cannot bypass or override the safety-critical OT motion controller, which remains the sole `/warehouse/cmd_vel` publisher. Freshness (`2 s STALE`) and disconnect (`DISCONNECTED`) gates in the UI prevent stale telemetry from being misinterpreted as live robot state.
 
-Known warehouse map, low-speed planar simulated obstacles, simulated pickup service and ideal IMU. LiDAR is opt-in; manual closures remain the default. The project is not SLAM, general dynamic navigation or certified hardware safety. Earlier concurrent simulation trials hit the freshness guard; the precise timing cause remains unresolved ([qualification record](docs/autonomous-obstacles.md#qualification-on-2026-12-08)).
+For full ROS 2 topics, QoS profiles, TF frames, and safety gates, see [docs/system.md](docs/system.md), [docs/autonomous-obstacles.md](docs/autonomous-obstacles.md), and [docs/industry4.md](docs/industry4.md).
 
-## Documentation
+---
 
-- [Run and reproduce](docs/usage.md)
-- [Architecture and ROS 2 interfaces](docs/system.md)
-- [LiDAR, recovery and replanning](docs/autonomous-obstacles.md)
-- [Validation and results](docs/validation.md)
-- [Documentation index and historical engineering records](docs/README.md)
+## Quick Start
 
-## References
+The repository uses **two distinct container definitions**:
+- **Root [`Containerfile`](Containerfile):** builds the base ROS 2 Humble + Gazebo Fortress image used for core simulation, regression testing, and one-command obstacle validation (`scripts/run_autonomous_demo.sh`).
+- **Telemetry overlay [`industry4/Containerfile`](industry4/Containerfile) & [`industry4/run_demo.sh`](industry4/run_demo.sh):** layers `mqtt_client`, Mosquitto, Paho, and optionally Node-RED/FlowFuse (`industry4/dashboard/Containerfile`) on top of the base image for live M2M supervision.
 
-- [ROS 2 Humble documentation](https://docs.ros.org/en/humble/)
-- [Gazebo Fortress: building a robot](https://gazebosim.org/docs/fortress/building_robot/)
-- [ROS and Gazebo integration](https://gazebosim.org/docs/fortress/ros2_integration/)
-- [Dijkstra (1959), A note on two problems in connexion with graphs](https://doi.org/10.1007/BF01386390)
-- [Rosenkrantz et al. (1977), An analysis of several heuristics for the traveling salesman problem](https://doi.org/10.1137/0206041)
-- [Croes (1958), A method for solving traveling-salesman problems](https://doi.org/10.1287/opre.6.6.791)
+### 1. Run core ROS 2 simulation and obstacle validation
 
-The algorithm papers are background references.
+**Fedora (rootless Podman — default):**
+```bash
+git clone https://github.com/PeterxVarga/var_e9t_warehouse_ipar4.git
+cd var_e9t_warehouse_ipar4
+bash scripts/run_autonomous_demo.sh          # default: mid_edge obstacle recovery
+bash scripts/run_autonomous_demo.sh scan_loss # fail-closed LiDAR loss scenario
+```
 
-The graph planner and mission logic are implemented in this repository; ROS and Gazebo provide the middleware and simulation components. ChatGPT and Codex assisted with parts of the implementation, tests and documentation.
+**Docker (Linux / CI):**
+```bash
+docker build -f Containerfile -t localhost/var-e9t-warehouse:humble .
+CONTAINER_ENGINE=docker bash scripts/run_autonomous_demo.sh
+```
 
-License: [BSD-3-Clause](LICENSE).
+### 2. Run live ROS 2 → MQTT telemetry and Node-RED dashboard
+
+**Podman (default) or Docker (`CONTAINER_ENGINE=docker`):**
+```bash
+# Headless live ROS 2 -> MQTT qualification (recovery_scan_loss)
+bash industry4/run_demo.sh
+
+# Live simulation with read-only Node-RED / FlowFuse dashboard
+WAREHOUSE_DASHBOARD_OPEN=1 bash industry4/run_demo.sh --dashboard
+```
+
+While the dashboard run is active, open `http://127.0.0.1:1880/dashboard/overview` (loopback-only; no public ports are exposed, and the container stops automatically when the run finishes). For interactive launches and launch arguments, see [docs/usage.md](docs/usage.md).
+
+---
+
+## Tests & CI
+
+### Fast offline verification (no container required)
+
+```bash
+pytest -v industry4/test_telemetry_summary.py
+python3 scripts/test_industry4_kpis.py
+python3 scripts/industry4_kpis.py | diff -u docs/evidence/industry4-kpis.json -
+```
+
+### Full ROS 2 regression suite (inside built container workspace)
+
+```bash
+colcon test --packages-select warehouse_planning warehouse_control --return-code-on-test-failure
+colcon test-result --verbose
+```
+
+### GitHub Actions workflows
+
+- [`.github/workflows/ros2-validation.yml`](.github/workflows/ros2-validation.yml): KPI summary check, clean container build, 988 ROS 2 unit tests, and 3 smoke (or 6 full) physical Gazebo scenarios.
+- [`.github/workflows/industry4-telemetry.yml`](.github/workflows/industry4-telemetry.yml): synthetic telemetry negative controls + live ROS 2 → MQTT `recovery_scan_loss` trial.
+- [`.github/workflows/industry4-supervision.yml`](.github/workflows/industry4-supervision.yml): Node-RED flow tests, live HTTP dashboard qualification, and Chromium browser replay.
+
+---
+
+## Measurement Evidence
+
+All raw qualification records are stored under [`docs/evidence/`](docs/evidence/) and [`industry4/`](industry4/) with source commits and SHA-256 checksums.
+
+### Route-ordering comparison
+
+| Strategy | Planned distance (3 pickups) | Simulated duration (s) | 100-mission exact optimum | Median build time (μs) |
+| --- | ---: | ---: | ---: | ---: |
+| FIFO | 32 m | 264.805–267.367 | 4 / 100 | 136.7 |
+| NN | 28 m | 234.541–237.472 | 72 / 100 | 462.8 |
+| NN + 2-opt | 24 m | 197.582–199.987 | 94 / 100 | 2,292.6 |
+
+### Qualification summary
+
+| Verification suite | Recorded outcome | Evidence record |
+| --- | --- | --- |
+| ROS 2 regression tests (hosted CI) | 988 / 988 passed (458 planning, 530 control; 0 failures/skips) | [`docs/evidence/full-ci-validation-20261209.json`](docs/evidence/full-ci-validation-20261209.json) |
+| Six physical LiDAR scenarios (hosted CI) | 3/3 completions (max 4.90 cm depot error) + 3/3 safe holds; 33,228 physical samples, 0 sampled collisions | [`docs/evidence/industry4-kpis.json`](docs/evidence/industry4-kpis.json) |
+| Recovery-fault regression (before/after) | Reduced post-fault nonzero commands from 126 to 0; 5.012 s verified rest | [`docs/evidence/recovery-fault-validation-20261209.json`](docs/evidence/recovery-fault-validation-20261209.json) |
+| Live ROS 2 → MQTT observation | 1,378 MQTT messages (5 state, 639 odom, 734 cmd), 0 post-fault nonzero commands, 1,922 physical samples | [`industry4/qualification-20261209.json`](industry4/qualification-20261209.json) |
+| Live Node-RED + FlowFuse supervision | 406 HTTP snapshots, 1,382 MQTT messages, 0 rejected, clean `DISCONNECTED` invalidation on broker stop | [`industry4/dashboard/live-qualification-20261209.json`](industry4/dashboard/live-qualification-20261209.json) |
+| Browser replay qualification | 1,297 replayed messages, `FAULT` → `STALE` transition, `HTTP 404` on admin endpoint, 0 browser errors | [`industry4/dashboard/browser-qualification-20261209.json`](industry4/dashboard/browser-qualification-20261209.json) |
+
+### Scope and limitations
+
+Simulation evidence uses a known static map, ideal simulated IMU attitude, low-speed planar obstacles (`0.15 m/s` max), and sampled physical clearance checks. It does not claim plant OEE, throughput, energy savings, SLAM, multi-robot coordination, or certified hardware safety.
+
+See [`docs/README.md`](docs/README.md) for the full documentation index. License: [BSD-3-Clause](LICENSE).

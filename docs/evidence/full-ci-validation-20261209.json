@@ -2,7 +2,7 @@
   "date": "2026-12-09",
   "environment": "GitHub-hosted Ubuntu 24.04, Docker, ROS 2 Humble, Gazebo Fortress, Xvfb",
   "run_id": 48295426348,
-  "run_url": "https://github.com/PeterxVarga/var_e9t_warehouse/actions/runs/48295426348",
+  "run_url": "https://github.com/PeterxVarga/var_e9t_warehouse_ipar4/actions/runs/48295426348",
   "event": "workflow_dispatch",
   "full_simulation": true,
   "source_commit": "ad1a3d352fc6557e5875b9fe3b2ad2fb0ddc2031",

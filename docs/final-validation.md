@@ -17,4 +17,4 @@ The same source was built in an isolated Humble container with a virtual X displ
 
 The recording completed before shutdown. Closing a modified RViz display layout opened an unsaved-changes dialog and the cleanup step timed out; clean GUI shutdown was not verified. The independent physical checks above are from the headless run, not the recording.
 
-[MP4 demo](videos/warehouse-demo.mp4) · [GIF preview](images/warehouse-demo.gif)
+[GIF preview](images/warehouse-demo.gif)

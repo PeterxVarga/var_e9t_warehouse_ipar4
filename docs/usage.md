@@ -29,7 +29,7 @@ ros2 launch warehouse_control warehouse_demo.launch.py \
   'pickup_nodes:=["r1c2","r2c0","r2c4"]'
 ```
 
-For the graphical version with Gazebo and RViz, see the [desktop demo instructions](warehouse-demo-video-walkthrough.md). Stop the current launch before starting another mission.
+For interactive graphical runs, set `headless:=false rviz:=true` in a container with X11/Wayland forwarding. Stop the current launch before starting another mission.
 
 ## Launch arguments
 
@@ -57,7 +57,7 @@ ros2 launch warehouse_control warehouse_demo.launch.py \
 
 This example places a physical box in Gazebo. The planner is not given its position or a closure in advance. The recorded mid-edge scenario inserts the box while the robot is moving. See [autonomous obstacle mode](autonomous-obstacles.md) for reproduction and limits. GPU LiDAR needs a rendering context even in headless mode.
 
-Manual closures remain the default for compatibility. [Manual demo video](videos/warehouse-demo.mp4) · [service walkthrough](warehouse-demo-video-walkthrough.md).
+Manual closures remain the default for compatibility. See the [manual closure example](integrated-warehouse-demo.md).
 
 ## Run the regression suite
 

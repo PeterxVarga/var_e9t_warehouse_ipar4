@@ -33,7 +33,7 @@ jobs:
         shell: bash
         run: |
           python3 scripts/test_industry4_kpis.py
-          python3 scripts/industry4_kpis.py | diff -u docs/industry4-kpis.json -
+          python3 scripts/industry4_kpis.py | diff -u docs/evidence/industry4-kpis.json -
 
       - name: Build Humble and Fortress image
         shell: bash

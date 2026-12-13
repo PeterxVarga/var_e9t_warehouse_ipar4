@@ -16,7 +16,7 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='Péter Varga',
-    maintainer_email='vargapeter389@gmail.com',
+    maintainer_email='PeterxVarga@users.noreply.github.com',
     description='Odometry-based goal and aisle-route tracking for the warehouse robot.',
     license='BSD-3-Clause',
     tests_require=['pytest'],

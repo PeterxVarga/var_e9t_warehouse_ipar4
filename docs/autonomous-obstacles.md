@@ -79,20 +79,20 @@ The stricter source tree (`2012058b0c0160703ee8ac2fe4429a78bcf87c14`) passed 987
 
 Earlier concurrent VPS trials stopped on the freshness guard. The precise timing cause was not isolated. The static detour subsequently passed in isolation, without relaxing any guard.
 
-[Original qualification evidence](autonomy-validation-20261208.json) · [Final isolated and graphical results](autonomy-final-results.json) · [81-second demo](videos/warehouse-autonomous-demo.mp4).
+[Qualification evidence](evidence/navigation-validation-20261208.json) · [Final isolated and graphical results](evidence/navigation-final-results.json).
 
 Simulation evidence is not a continuous collision-freedom proof or a real-hardware safety certification.
 
 ## One-command reproduction on 2026-12-09
 
-A clean container build and the default mid-edge scenario passed using the new runner on a rootless VPS: all four packages built, 13,567 physical pose samples, zero sampled collisions, 4.86 cm depot error, 5.014 s verified final rest and exit code 0. See [the recorded result and source fingerprints](one-command-validation-20261209.json). This verifies the default runner path, not every optional argument on every host.
+A clean container build and the default mid-edge scenario passed using the new runner on a rootless VPS: all four packages built, 13,567 physical pose samples, zero sampled collisions, 4.86 cm depot error, 5.014 s verified final rest and exit code 0. See [the recorded result and source fingerprints](evidence/one-command-validation-20261209.json). This verifies the default runner path, not every optional argument on every host.
 
 ## Recovery fault regression (2026-12-09)
 
 A scan interruption during active recovery exposed a terminal-state overwrite in the shared control tick: a safety callback set FAULT, but the normal tick tail restored RECOVERING while the recovery flag was still set. The fix returns immediately with zero velocity whenever the command calculation latches a terminal state. No sensing or motion thresholds changed.
 
-The original controller emitted 126 nonzero commands more than 0.1 simulation seconds after the observed fault in the physical trial. The fixed controller emitted zero by the same measurement, including after scan restoration, and remained stationary for 5.012 simulation seconds (2,101 physical pose samples; no sampled collisions). The complete regression suite passed 988 tests; all three physical fail-closed checks passed. The added recovery_scan_loss case runs in the default CI smoke suite. [Before/after evidence and source fingerprints](recovery-fault-validation-20261209.json).
+The original controller emitted 126 nonzero commands more than 0.1 simulation seconds after the observed fault in the physical trial. The fixed controller emitted zero by the same measurement, including after scan restoration, and remained stationary for 5.012 simulation seconds (2,101 physical pose samples; no sampled collisions). The complete regression suite passed 988 tests; all three physical fail-closed checks passed. The added recovery_scan_loss case runs in the default CI smoke suite. [Before/after evidence and source fingerprints](evidence/recovery-fault-validation-20261209.json).
 
 ## Full hosted qualification (2026-12-09)
 
-All six scenarios subsequently passed on main commit ad1a3d3 in a single hosted workflow, with 988 successful regression tests. See [the full qualification and measurement table](validation.md#full-six-scenario-hosted-qualification-december-9) and [the retained JSON record](full-ci-validation-20261209.json). Earlier experiments above retain their original revision scope.
+All six scenarios subsequently passed on main commit ad1a3d3 in a single hosted workflow, with 988 successful regression tests. See [the full qualification and measurement table](validation.md#full-six-scenario-hosted-qualification-december-9) and [the retained JSON record](evidence/full-ci-validation-20261209.json). Earlier experiments above retain their original revision scope.

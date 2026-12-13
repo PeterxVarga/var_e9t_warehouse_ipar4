@@ -170,7 +170,7 @@ The nine-case reference output is `log/route-validation/final-corrected/`;
 the extra real moved-start case is in `log/route-validation/moved-start/`.
 The slower-turn diagnostic is in `log/route-validation/slow-turn-diagnostic/`.
 The current full harness includes all ten default cases.
-[Machine-readable measurements](route-following-validation-results.json)
+[Machine-readable measurements](evidence/route-following-validation-results.json)
 include all reference outcomes and source SHA-256 hashes. No raw pose/log
 artifacts or transfer notes are added to the public source tree.
 

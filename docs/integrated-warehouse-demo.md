@@ -3,7 +3,7 @@
 This page covers the default manual mode (`lidar:=false`), not the optional [autonomous obstacle mode](autonomous-obstacles.md).
 
 For the **video-friendly operator workflow**, use
-[the guided recording steps](warehouse-demo-video-walkthrough.md). It pauses
+the manual closure workflow. It pauses
 automatically at the first completed pickup, then requires manually entering
 the logical closure before mission resume. The manual service commands below
 remain available as a fallback.

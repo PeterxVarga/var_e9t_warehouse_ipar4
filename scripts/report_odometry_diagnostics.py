@@ -164,7 +164,7 @@ def main():
                      root/'src/warehouse_sim/config/bridge.yaml']
     data['source_sha256'] = {str(path.relative_to(root)):hashlib.sha256(path.read_bytes()).hexdigest()
                              for path in source_files if '__pycache__' not in str(path)}
-    (root/'docs/odometry-diagnostics-results.json').write_text(json.dumps(data,indent=2)+'\n')
+    (root/'docs/evidence/odometry-diagnostics-results.json').write_text(json.dumps(data,indent=2)+'\n')
     if args.plot: draw_figure(data, root/'docs/images/odometry-diagnostics.png')
     report = '''# Wheel odometry diagnosis and calibration — 2026-10-10
 
@@ -371,7 +371,7 @@ python3 /workspace/scripts/validate_route_following.py \\
   --output /workspace/log/new-route-run
 ```
 
-[Machine-readable measurements](odometry-diagnostics-results.json) include
+[Machine-readable measurements](evidence/odometry-diagnostics-results.json) include
 training inputs, per-run outcomes, waypoint vectors, summary statistics, model
 audits and source hashes. The ignored `log/odometry-diagnostics/` directory holds
 raw timestamped physical/odom/command streams, logs, fit parameters and temporary

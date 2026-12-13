@@ -138,7 +138,7 @@ extraction therefore retains the old harness's checked behavior.
 
 ## Evidence and reproduction
 
-[Compact measured results](mission-execution-results.json) preserve all six
+[Compact measured results](evidence/mission-execution-results.json) preserve all six
 runs, per-request timestamps/errors/zero-command proofs and fault/regression
 summaries. Raw physical/odometry/command JSONL, controller/bridge/Gazebo logs,
 original result JSON and supplementary command proofs remain in ignored
@@ -161,7 +161,7 @@ git archive 726e62051383da691468b80f4ae3d0c8d8b0052d | tar -x -C "$repro"
 cp "$repo/scripts/validate_route_following.py" \
    "$repo/scripts/validate_mission_execution.py" "$repro/scripts/"
 # Check all eight historical hashes before building.
-python3 - "$repo/docs/mission-execution-results.json" "$repro" <<'PYHASH'
+python3 - "$repo/docs/evidence/mission-execution-results.json" "$repro" <<'PYHASH'
 import hashlib, json, pathlib, sys
 manifest = json.loads(pathlib.Path(sys.argv[1]).read_text())
 root = pathlib.Path(sys.argv[2])
@@ -222,7 +222,7 @@ case types. Existing controller regressions use `validate_route_following.py`.
 ## Historical source provenance — 2026-10-14
 
 The implementation and its 49 mission tests are now committed in
-[`726e620`](https://github.com/PeterxVarga/var_e9t_warehouse/commit/726e62051383da691468b80f4ae3d0c8d8b0052d).
+`726e620`.
 The original validation split was prepared on that commit. The JSON's
 `baseline` remains
 `4df71f2f74d9a69c807f71bbabb9f64b88cdc686`, the original pre-implementation

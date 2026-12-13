@@ -166,7 +166,7 @@ startup failure occurred in this integration validation.
 
 ## Evidence and limits
 
-[Compact measured results](imu-odometry-integration-results.json) include
+[Compact measured results](evidence/imu-odometry-integration-results.json) include
 source-result SHA-256 values, source-aligned comparisons and explicit scope.
 Raw JSONL, process logs, commands, build/test XML and exact harness scripts are
 kept outside the public candidate in the local integration artifact directory
